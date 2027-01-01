@@ -7,6 +7,8 @@ A static site with no build step: `index.html`, `style.css`, `intro.js` (the log
 
 The header is the last frame of the logo film (`hero.webp`, `hero-tall.webp`), so the film dissolves into it. Each poster is a pencil drawing that turns to colour when it comes into view.
 
+Every push is published to https://net13200.github.io/Sugi-Productions/ by `.github/workflows/pages.yml`. A new folder that the site needs has to be added to its "Collect the site" step.
+
 ### Add a video
 1. Make its posters: `python3 tools/poster.py VIDEO SECOND NAME`.
 2. Copy an `<article class="film">` in `index.html` and change its id, `data-video`, poster names, length and text. Use `film--wide` for landscape and `film--tall` for portrait, and give it a `--glow` in `style.css`. `data-video-tall` is an optional portrait version for phones.
