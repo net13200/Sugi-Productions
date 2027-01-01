@@ -1,11 +1,11 @@
 {
   "fps": 30,
-  "length": 7.0,
-  "first_flip": 0.5,
-  "pull_back": 1.75,
-  "strokes": 3.5,
-  "stroke_gap": 0.16,
-  "hit": 4.72,
+  "length": 10.5,
+  "first_flip": 0.75,
+  "pull_back": 3.0,
+  "strokes": 5.25,
+  "stroke_gap": 0.225,
+  "hit": 7.05,
   "sketches": [["trailer", 5.3], ["trailer", 17.3], ["trailer", 27.5], ["trailer", 31.5]],
   "frames": [
     ["trailer", 27.5], ["trailer", 7.6], ["six-sided-knight", 12], ["trailer", 58.2], ["dragon-dungeon", 24],

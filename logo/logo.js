@@ -7,7 +7,7 @@ import { TTFLoader } from 'three/addons/loaders/TTFLoader.js';
 import { Font } from 'three/addons/loaders/FontLoader.js';
 import { flips } from './timing.js';
 const Q = new URLSearchParams(location.search), PORTRAIT = Q.get('o') === 'p', SUB = +(Q.get('s') || 14), W = PORTRAIT ? 1080 : 1920, H = PORTRAIT ? 1920 : 1080, ASP = W / H;
-const P = await (await fetch('plan.json')).json(), T1 = P.pull_back, HIT = P.hit;
+const P = await (await fetch('plan.json')).json(), T1 = P.pull_back, HIT = P.hit, K = (HIT - T1) / 2.97; // K stretches the small movements when the moments in plan.json move apart
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lin = (t, a, b) => clamp((t - a) / (b - a)), ss = (t, a, b) => { const x = lin(t, a, b); return x * x * (3 - 2 * x); }, mix = (a, b, x) => a + (b - a) * x;
 const out3 = x => 1 - (1 - x) ** 3, back = x => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2, rnd = i => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 const COPPER = new THREE.Color('#d98a4e'), LEAF = new THREE.Color('#35c46f'), CREAM = new THREE.Color('#fff1d8');
@@ -65,7 +65,7 @@ function drawBook(t, jx, jy) {
     const k = first + i; m.visible = k < deck.length && (i === 0 || now[i - 1] > 0); if (!m.visible) return;
     m.material.uniforms.map.value = deck[k]; m.material.uniforms.shade.value = i ? Math.cos(Math.min(now[i - 1], 1) * Math.PI / 2) * .28 : 0; bend(m.geometry, now[i], -i * .006);
   });
-  const push = ss(t, 0, 1.5), fit = 1 / Math.tan(17.5 * Math.PI / 180), d = fit * mix(1.13, .965, push); bc.position.set(mix(.16, 0, push), mix(-.22, 0, push), d); bc.rotation.z = mix(-.035, 0, push); bc.lookAt(0, 0, 0); bc.rotateZ(mix(-.03, 0, push));
+  const push = ss(t, 0, T1 * .86), fit = 1 / Math.tan(17.5 * Math.PI / 180), d = fit * mix(1.13, .965, push); bc.position.set(mix(.16, 0, push), mix(-.22, 0, push), d); bc.rotation.z = mix(-.035, 0, push); bc.lookAt(0, 0, 0); bc.rotateZ(mix(-.03, 0, push));
   bc.setViewOffset(W, H, jx, jy, W, H); R.setRenderTarget(book); R.render(bs, bc);
 }
 
@@ -148,22 +148,22 @@ const tips = strokes.map(s => { const m = new THREE.Sprite(new THREE.SpriteMater
 const left = PORTRAIT ? 0 : MX + 10 * MK, top = PORTRAIT ? MY - 8 * MK : 1, CX = (left + SW) / 2, CY = (top + BOTTOM) / 2, FIT = (SW - left) / (PORTRAIT ? .74 : .68) / (2 * Math.tan(17.5 * Math.PI / 180) * ASP);
 const uBox = sugi.children[1], START = new THREE.Vector3(uBox.position.x + uBox.geometry.boundingBox.max.x / 2, .125, 0), D0 = PORTRAIT ? .24 : .3;
 function camera(t) {
-  const k = lin(t, T1, HIT + .15), e = 1 - (1 - k) ** 2.1, a = ss(k, 0, .22), z = e * mix(a, 1, k), d = D0 * (FIT / D0) ** z * mix(1, .955, out3(lin(t, HIT - .4, P.length + 1.2)));
-  const m = ss(t, T1 + .2, T1 + 1.45), m2 = ss(t, P.strokes - .5, HIT + .1), x = mix(mix(START.x, SW / 2, m), CX, m2), y = mix(mix(START.y, .45, m), CY, m2);
+  const k = lin(t, T1, HIT + .15), e = 1 - (1 - k) ** 2.1, a = ss(k, 0, .22), z = e * mix(a, 1, k), d = D0 * (FIT / D0) ** z * mix(1, .955, out3(lin(t, HIT - .4 * K, P.length + 1.2)));
+  const m = ss(t, T1 + .2 * K, T1 + 1.45 * K), m2 = ss(t, P.strokes - .5 * K, HIT + .1), x = mix(mix(START.x, SW / 2, m), CX, m2), y = mix(mix(START.y, .45, m), CY, m2);
   const swing = Math.sin(Math.PI * lin(t, T1 + .12, HIT + .1) ** .75), yaw = -.72 * swing + .06 * ss(t, HIT - .5, HIT + 1) * (1 - lin(t, HIT + .2, P.length + .6)), pitch = -.3 * Math.sin(Math.PI * lin(t, T1 + .12, HIT - .2)), roll = -.1 * swing;
   cam.position.set(x + d * Math.sin(yaw) * Math.cos(pitch), y + d * Math.sin(pitch), d * Math.cos(yaw) * Math.cos(pitch)); cam.up.set(0, 1, 0); cam.lookAt(x, y, 0); cam.rotateZ(roll); return d;
 }
 function set(t) {
   camera(t); cam.updateMatrixWorld(); const c = new THREE.Vector3(SW / 2, .35, -1.5).project(cam); sky.material.uniforms.c.value.set(c.x / 2 + .5, c.y / 2 + .5);
   const burst = t < HIT ? ss(t, HIT - .12, HIT) : Math.exp(-(t - HIT) * 2.3); Object.assign(sky.material.uniforms.glow, { value: ss(t, T1, HIT) }); sky.material.uniforms.burst.value = burst; sky.material.uniforms.t.value = t;
-  U.uWipe.value = mix(-.5, SW + .9, ss(t, HIT - .95, HIT + .05)); scene.environmentRotation.set(0, mix(-1.5, .25, ss(t, T1, HIT + .6)) + .06 * (t - HIT), 0);
-  const gleam = lin(t, HIT + .25, HIT + 1.5); sweep.position.set(mix(left - .8, SW + .9, gleam), .9, .75); sweep.intensity = 7 * Math.sin(Math.PI * gleam);
-  prod.children.forEach((m, i) => { const k = lin(t, HIT - .62 + i * .034, HIT - .62 + i * .034 + .34); m.visible = k > 0; m.rotation.y = -Math.PI * .62 * (1 - back(k)); m.scale.setScalar(mix(.7, 1, out3(k))); });
-  strokes.forEach((s, i) => { const k = lin(t, s.t, s.t + .3); s.m.visible = k > 0; if (!k) { tips[i].visible = false; return; } const e = out3(k) * .6 + k * .4; paint(s, e); s.m.material.emissiveIntensity = .55 * (1 - ss(t, s.t + .1, s.t + .8)); const p = s.curve.getPointAt(e), q = 1 - ss(t, s.t + .2, s.t + .5); tips[i].visible = q > 0; tips[i].position.set(p.x, p.y, .12); tips[i].scale.setScalar(.34 * q + .001); tips[i].material.opacity = .9 * q; });
-  loose.forEach((m, i) => { const s = t - T1 - .05 - .9 * rnd(i + 40), side = i % 2 ? 1 : -1; m.visible = s > 0 && t < HIT + .3; m.position.set(SW / 2 + side * (.5 + 1.5 * rnd(i) + s * (.35 + .5 * rnd(i + 9))), .5 + 1.7 * (rnd(i + 20) - .42) - .16 * s * s + .1 * Math.sin(s * 3 + i), -1 - 1.6 * rnd(i + 30) - s * .55); m.rotation.set(s * (1 + rnd(i + 5)) + i, s * (1.3 * rnd(i + 6) - .5) + i * 2, s * .6 * side + i); m.material.opacity = ss(s, 0, .25) * (1 - ss(t, HIT - 1, HIT - .1)) * .85; });
-  motes.forEach((m, i) => { const z = mix(-3, 2.2, rnd(i)), w = 1 + Math.max(0, -z) * .3; m.position.set(CX + (rnd(i + 100) - .5) * 7.5 * w * (PORTRAIT ? .6 : 1) + .12 * Math.sin(t * .7 + i), CY + (rnd(i + 200) - .5) * 4 * w * (PORTRAIT ? 1.6 : 1) + .09 * (t - 3), z); m.scale.setScalar(mix(.012, .05, rnd(i + 300) ** 3)); m.material.opacity = ss(t, T1 + .5, T1 + 1.8) * (.25 + .5 * rnd(i + 400)) * (.7 + .3 * Math.sin(t * 2 + i * 3)); });
+  U.uWipe.value = mix(-.5, SW + .9, ss(t, HIT - .95 * K, HIT + .05)); scene.environmentRotation.set(0, mix(-1.5, .25, ss(t, T1, HIT + .6)) + .06 * (t - HIT), 0);
+  const gleam = lin(t, HIT + .5, HIT + 2.2); sweep.position.set(mix(left - .8, SW + .9, gleam), .9, .75); sweep.intensity = 7 * Math.sin(Math.PI * gleam);
+  prod.children.forEach((m, i) => { const k = lin(t, HIT - (.7 - i * .034) * K, HIT - (.7 - i * .034 - .36) * K); m.visible = k > 0; m.rotation.y = -Math.PI * .62 * (1 - back(k)); m.scale.setScalar(mix(.7, 1, out3(k))); });
+  strokes.forEach((s, i) => { const k = lin(t, s.t, s.t + .3 * K); s.m.visible = k > 0; if (!k) { tips[i].visible = false; return; } const e = out3(k) * .6 + k * .4; paint(s, e); s.m.material.emissiveIntensity = .55 * (1 - ss(t, s.t + .1, s.t + .8)); const p = s.curve.getPointAt(e), q = 1 - ss(t, s.t + .2 * K, s.t + .5 * K); tips[i].visible = q > 0; tips[i].position.set(p.x, p.y, .12); tips[i].scale.setScalar(.34 * q + .001); tips[i].material.opacity = .9 * q; });
+  loose.forEach((m, i) => { const s = (t - T1 - .05) / K - .9 * rnd(i + 40), side = i % 2 ? 1 : -1; m.visible = s > 0 && t < HIT + .3; m.position.set(SW / 2 + side * (.5 + 1.5 * rnd(i) + s * (.35 + .5 * rnd(i + 9))), .5 + 1.7 * (rnd(i + 20) - .42) - .16 * s * s + .1 * Math.sin(s * 3 + i), -1 - 1.6 * rnd(i + 30) - s * .55); m.rotation.set(s * (1 + rnd(i + 5)) + i, s * (1.3 * rnd(i + 6) - .5) + i * 2, s * .6 * side + i); m.material.opacity = ss(s, 0, .25) * (1 - ss(t, HIT - K, HIT - .1)) * .85; });
+  motes.forEach((m, i) => { const z = mix(-3, 2.2, rnd(i)), w = 1 + Math.max(0, -z) * .3; m.position.set(CX + (rnd(i + 100) - .5) * 7.5 * w * (PORTRAIT ? .6 : 1) + .12 * Math.sin(t * .7 + i), CY + (rnd(i + 200) - .5) * 4 * w * (PORTRAIT ? 1.6 : 1) + .09 * (t - 3), z); m.scale.setScalar(mix(.012, .05, rnd(i + 300) ** 3)); m.material.opacity = ss(t, T1 + .5 * K, T1 + 1.8 * K) * (.25 + .5 * rnd(i + 400)) * (.7 + .3 * Math.sin(t * 2 + i * 3)); });
   leaves.forEach((m, i) => { const s0 = strokes[4 + i % 3], s = t - (i < 30 ? s0.t + .3 * rnd(i) : HIT - .02); m.visible = s > 0; if (s <= 0) return; const p = s0.curve.getPointAt(rnd(i + 50)), a = rnd(i + 60) * 6.283, v = (i < 30 ? .35 : .95) * (.3 + rnd(i + 70)), q = (1 - Math.exp(-2.6 * s)) / 2.6 * 2.2;
-    m.position.set(p.x + Math.cos(a) * v * q + .1 * Math.sin(s * 1.7 + i) * s * .5, p.y + Math.sin(a) * v * q + .12 * q - .085 * s * s, .05 + rnd(i + 80) * .9 * q); m.rotation.set(s * (1 + 2 * rnd(i + 1)) + i, s * 1.5 * rnd(i + 2) + i, a + s); const z = mix(.03, .055, rnd(i + 90)) * ss(s, 0, .12) * (1 - ss(s, 1.2 + rnd(i), 2.1 + rnd(i) * 1.2)); m.scale.setScalar(Math.max(z, 1e-5)); });
+    m.position.set(p.x + Math.cos(a) * v * q + .1 * Math.sin(s * 1.7 + i) * s * .5, p.y + Math.sin(a) * v * q + .12 * q - .085 * s * s, .05 + rnd(i + 80) * .9 * q); m.rotation.set(s * (1 + 2 * rnd(i + 1)) + i, s * 1.5 * rnd(i + 2) + i, a + s); const z = mix(.03, .055, rnd(i + 90)) * ss(s, 0, .12) * (1 - ss(s, 1.5 + rnd(i), 2.6 + rnd(i) * 1.2)); m.scale.setScalar(Math.max(z, 1e-5)); });
 }
 
 /* ---------- putting a frame together: motion blur, glow, grade ---------- */
