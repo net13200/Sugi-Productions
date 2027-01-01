@@ -1,22 +1,20 @@
-"""Cuts the flipbook pages out of the SugiGames videos: colour frames, and pencil-on-paper versions of some of them."""
-import subprocess, sys
-from pathlib import Path
+"""Cuts the flipbook pages out of the SugiGames videos: short moving clips, the first ones as pencil on paper."""
+import shutil, subprocess
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
-from PIL import Image, ImageFilter
-SIZE = {'l': (1600, 900), 'p': (900, 1600)}
+from PIL import Image, ImageEnhance, ImageFilter
+SIZE = {'l': (1280, 720), 'p': (720, 1280)}
 
-def grab(videos, name, sec, o):
-    f = videos / (f"trailer-{'portrait' if o == 'p' else 'landscape'}.mp4" if name == 'trailer' else f'{name}.mp4')
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(sec), '-i', f, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], check=True, capture_output=True).stdout
-    import io; im = Image.open(io.BytesIO(raw)).convert('RGB'); w, h = SIZE[o]; k = max(w / im.width, h / im.height)
-    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); x, y = (im.width - w) // 2, int((im.height - h) * .42)
-    return im.crop((x, y, x + w, y + h))
+def grab(videos, name, sec, n, fps, o):
+    """n frames from this second on, cut to the shape of the film."""
+    f = videos / (f"trailer-{'portrait' if o == 'p' else 'landscape'}.mp4" if name == 'trailer' else f'{name}.mp4'); w, h = SIZE[o]
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(sec), '-i', f, '-vf', f'fps={fps},scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}:(iw-ow)/2:(ih-oh)*.42', '-frames:v', str(n), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], check=True, capture_output=True).stdout
+    out = [Image.fromarray(x) for x in np.frombuffer(raw, 'u1').reshape(-1, h, w, 3)]; assert len(out) == n, f'{name} ends {n - len(out)} frames too early; start it sooner than second {sec}'; return out
 
-def even(im):
-    """Brings every page to a similar brightness, so that the fast riffle does not strobe."""
-    a = np.asarray(im, float) / 255; m = (a @ [.2126, .7152, .0722]).mean(); g = np.log(.43) / np.log(np.clip(m, .05, .95))
-    a = a ** np.clip(g, .62, 1.9); l = (a @ [.2126, .7152, .0722])[..., None]
-    return Image.fromarray((np.clip(l + (a - l) * 1.15, 0, 1) * 255).astype('uint8'))
+def even(clip):
+    """Brings every page to a similar brightness, so that turning them fast does not strobe. One curve for the whole clip."""
+    m = (np.asarray(clip[len(clip) // 2], float) / 255 @ [.2126, .7152, .0722]).mean(); g = np.clip(np.log(.43) / np.log(np.clip(m, .05, .95)), .62, 1.9)
+    curve = [round(255 * (x / 255) ** g) for x in range(256)] * 3; return [ImageEnhance.Color(im.point(curve)).enhance(1.15) for im in clip]
 
 def paper(w, h, seed=3):
     r = np.random.default_rng(seed); n = Image.fromarray((r.random((h, w)) * 255).astype('uint8'))
@@ -35,8 +33,14 @@ def sketch(im):
     hatch = (np.sin((x + y + 5 * np.sin(y / 60)) * .62) > .25) * dark * .75  # diagonal shading in the dark parts
     return ink(np.clip(lines + hatch, 0, .92), w, h)
 
-def pages(plan, videos, out, o):
-    out.mkdir(parents=True, exist_ok=True)
-    for i, (n, s) in enumerate(plan['sketches']): sketch(grab(videos, n, s, o)).save(out / f's{i}.jpg', quality=92)
-    for i, (n, s) in enumerate(plan['frames']): even(grab(videos, n, s, o)).save(out / f'c{i}.jpg', quality=92)
+def one(job):
+    videos, out, o, k, name, sec, n, drawn = job; d = out / str(k); d.mkdir(parents=True)
+    clip = [sketch(im) for im in grab(videos, name, sec, n, 10, o)] if drawn else even(grab(videos, name, sec, n, 30, o))
+    for i, im in enumerate(clip): im.save(d / f'{i}.jpg', quality=91)
+
+def pages(plan, shows, videos, out, o):
+    shutil.rmtree(out, ignore_errors=True); out.mkdir(parents=True); S = plan['sketches']; todo = S + plan['frames']
+    assert len(todo) == len(shows) - 1, f'the film turns to {len(shows) - 1} pages, plan.json lists {len(todo)}'
+    jobs = [(videos, out, o, k + 1, n, s, int((b - a) * (10 if k < len(S) else 30)) + 2, k < len(S)) for k, ((n, s), (a, b)) in enumerate(zip(todo, shows[1:]))]
+    with ProcessPoolExecutor(4) as ex: list(ex.map(one, jobs))
     w, h = SIZE[o]; ink(np.zeros((h, w)), w, h).save(out / 'paper.jpg', quality=92)

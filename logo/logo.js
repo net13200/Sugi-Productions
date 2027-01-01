@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 import { TTFLoader } from 'three/addons/loaders/TTFLoader.js';
 import { Font } from 'three/addons/loaders/FontLoader.js';
-import { flips } from './timing.js';
-const Q = new URLSearchParams(location.search), PORTRAIT = Q.get('o') === 'p', SUB = +(Q.get('s') || 14), W = PORTRAIT ? 1080 : 1920, H = PORTRAIT ? 1920 : 1080, ASP = W / H;
+import { flips, shows } from './timing.js';
+const Q = new URLSearchParams(location.search), PORTRAIT = Q.get('o') === 'p', SUB = +(Q.get('s') || 12), W = PORTRAIT ? 1080 : 1920, H = PORTRAIT ? 1920 : 1080, ASP = W / H;
 const P = await (await fetch('plan.json')).json(), T1 = P.pull_back, HIT = P.hit, K = (HIT - T1) / 2.97; // K stretches the small movements when the moments in plan.json move apart
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lin = (t, a, b) => clamp((t - a) / (b - a)), ss = (t, a, b) => { const x = lin(t, a, b); return x * x * (3 - 2 * x); }, mix = (a, b, x) => a + (b - a) * x;
 const out3 = x => 1 - (1 - x) ** 3, back = x => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2, rnd = i => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
@@ -18,26 +18,36 @@ const book = target(W, H, { depthBuffer: true }), shot = target(W, H, { depthBuf
 
 /* ---------- 1. the flipbook ---------- */
 const TL = new THREE.TextureLoader(), tex = async n => { const t = await TL.loadAsync(`pages/${PORTRAIT ? 'p' : 'l'}/${n}.jpg`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-const sketches = await Promise.all(P.sketches.map((_, i) => tex('s' + i))), colours = await Promise.all(P.frames.map((_, i) => tex('c' + i))), paper = await tex('paper');
+const NS = P.sketches.length, sketches = await Promise.all(P.sketches.map((_, i) => tex(`${i + 1}/0`))), colours = await Promise.all(P.frames.map((_, i) => tex(`${i + 1 + NS}/0`))), paper = await tex('paper');
 
-// The first page: the 杉 mark in pencil on the same paper.
+// The first page: a pencil draws the 杉 mark on the same paper.
 const MARK = [ // the strokes of icon.svg, in writing order
   [[14, 34], [24, 33], [36, 33.5], [46, 34.5]], [[30, 12], [29.5, 32], [30, 55], [30, 88]], [[30, 42], [25, 50], [20, 58], [16, 66]], [[30, 42], [35, 50], [40, 58], [44, 66]],
   [[76, 14], [68, 20], [62, 26], [58, 32]], [[86, 40], [76, 47], [68, 54], [62, 60]], [[96, 68], [84, 76], [74, 82], [66, 90]]];
-function firstPage() {
-  const c = document.createElement('canvas'); c.width = PORTRAIT ? 900 : 1600; c.height = PORTRAIT ? 1600 : 900; const g = c.getContext('2d'); g.drawImage(paper.image, 0, 0);
+const first = (() => { const c = document.createElement('canvas'); c.width = PORTRAIT ? 900 : 1600; c.height = PORTRAIT ? 1600 : 900; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
+function firstPage(done) { // done: 0..1, how much is drawn
+  const c = first.image, g = c.getContext('2d'); g.drawImage(paper.image, 0, 0, c.width, c.height);
   const k = 7, X = c.width / 2 - 55 * k, Y = c.height / 2 - 51 * k; g.lineCap = 'round'; let n = 0;
   MARK.forEach((s, i) => {
-    const curve = new THREE.CubicBezierCurve(...s.map(p => new THREE.Vector2(X + p[0] * k, Y + p[1] * k))), r = (i < 4 ? 3.5 : 2.75) * k, L = curve.getLength();
-    for (let j = 0; j < L / 2.1; j++) { // pencil hatching across the stroke
+    const curve = new THREE.CubicBezierCurve(...s.map(p => new THREE.Vector2(X + p[0] * k, Y + p[1] * k))), r = (i < 4 ? 3.5 : 2.75) * k, L = curve.getLength(), upto = clamp((done * 7.6 - i) / .9);
+    for (let j = 0; j < L / 2.1 * upto; j++) { // pencil hatching across the stroke
       const at = clamp(j * 2.1 / L + .004 * (rnd(++n) - .5)), p = curve.getPointAt(at), T = curve.getTangentAt(at), e = r * (1 + .3 * rnd(++n)), a = Math.atan2(T.y, T.x) + 1.1; g.strokeStyle = `rgba(52,40,84,${.16 + .22 * rnd(++n)})`; g.lineWidth = 1.5;
       g.beginPath(); g.moveTo(p.x - Math.cos(a) * e, p.y - Math.sin(a) * e); g.lineTo(p.x + Math.cos(a) * e, p.y + Math.sin(a) * e); g.stroke();
     }
   });
   g.strokeStyle = 'rgba(52,40,84,.35)'; g.lineWidth = 1.5; const m = 58; for (const d of [0, 3]) g.strokeRect(m + d, m - d, c.width - 2 * m, c.height - 2 * m); // the storyboard frame
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  first.needsUpdate = true;
 }
-const FL = flips(P), deck = [firstPage(), ...sketches]; for (let i = 0; deck.length < FL.length + 3; i++) deck.push(colours[i % colours.length]);
+// The pages are moving pictures; only the frames needed now are kept in memory.
+const FL = flips(P), SHOW = shows(P, FL), reel = new Map(); let drawn = -1;
+const still = (k, t) => `${k}/${Math.max(0, Math.floor((Math.min(t, SHOW[k][1]) - SHOW[k][0]) * (k <= NS ? 10 : 30) + 1e-6))}`;
+async function load(t, t2) {
+  const want = new Set(); for (let k = 1; k < SHOW.length; k++) if (t2 >= SHOW[k][0] && t <= SHOW[k][1]) for (const x of [t, t2]) want.add(still(k, Math.max(x, SHOW[k][0])));
+  for (const [n, x] of reel) if (!want.has(n)) { x.dispose(); reel.delete(n); }
+  await Promise.all([...want].filter(n => !reel.has(n)).map(async n => reel.set(n, await tex(n))));
+  const d = lin(t, ...P.pencil); if (t < SHOW[0][1] && d !== drawn) firstPage(drawn = d);
+}
+const sheet = (k, t) => k ? reel.get(still(k, t)) : first;
 const PW = PORTRAIT ? 2 * ASP : 2 * ASP, PH = 2, LEN = PORTRAIT ? PW : PH, SEG = 28;
 const pageMat = () => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: null }, back: { value: paper }, shade: { value: 0 } },
   vertexShader: 'varying vec2 vU; varying vec3 vN,vP; void main(){ vU=uv; vN=normalMatrix*normal; vec4 p=modelViewMatrix*vec4(position,1.); vP=p.xyz; gl_Position=projectionMatrix*p; }',
@@ -62,10 +72,10 @@ function drawBook(t, jx, jy) {
   let first = FL.findIndex(f => t < f.t + f.d); if (first < 0) first = FL.length; let over = 0; const now = [];
   for (let k = first; k < first + pool.length; k++) { const f = FL[k], p = f ? lin(t, f.t, f.t + f.d) : 0; now.push(p); }
   pool.forEach((m, i) => {
-    const k = first + i; m.visible = k < deck.length && (i === 0 || now[i - 1] > 0); if (!m.visible) return;
-    m.material.uniforms.map.value = deck[k]; m.material.uniforms.shade.value = i ? Math.cos(Math.min(now[i - 1], 1) * Math.PI / 2) * .28 : 0; bend(m.geometry, now[i], -i * .006);
+    const k = first + i; m.visible = k < SHOW.length && t >= SHOW[k][0] && (i === 0 || now[i - 1] > 0); if (!m.visible) return;
+    m.material.uniforms.map.value = sheet(k, t); m.material.uniforms.shade.value = i ? Math.cos(Math.min(now[i - 1], 1) * Math.PI / 2) * .28 : 0; bend(m.geometry, now[i], -i * .006);
   });
-  const push = ss(t, 0, T1 * .86), fit = 1 / Math.tan(17.5 * Math.PI / 180), d = fit * mix(1.13, .965, push); bc.position.set(mix(.16, 0, push), mix(-.22, 0, push), d); bc.rotation.z = mix(-.035, 0, push); bc.lookAt(0, 0, 0); bc.rotateZ(mix(-.03, 0, push));
+  const push = ss(t, 0, T1 * .86), fit = 1 / Math.tan(17.5 * Math.PI / 180), d = fit * mix(1.2, .965, push); bc.position.set(mix(.16, 0, push), mix(-.22, 0, push), d); bc.rotation.z = mix(-.035, 0, push); bc.lookAt(0, 0, 0); bc.rotateZ(mix(-.03, 0, push));
   bc.setViewOffset(W, H, jx, jy, W, H); R.setRenderTarget(book); R.render(bs, bc);
 }
 
@@ -131,10 +141,10 @@ function paint(s, k) {
 }
 const key = new THREE.DirectionalLight('#fff0dc', 1.5); key.position.set(-2, 4, 5); scene.add(key); const sweep = new THREE.PointLight('#ffe2b8', 0, 0, 1.6); scene.add(sweep);
 const quad = new THREE.PlaneGeometry(2, 2), FV = 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,1.,1.); }';
-const sky = new THREE.Mesh(quad, new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { c: { value: new THREE.Vector2(.5, .5) }, glow: { value: 0 }, burst: { value: 0 }, t: { value: 0 }, asp: { value: ASP } }, vertexShader: FV,
-  fragmentShader: `varying vec2 v; uniform vec2 c; uniform float glow,burst,t,asp; float h(float x){return fract(sin(x*91.7)*4375.5);} float n(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
+const sky = new THREE.Mesh(quad, new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { c: { value: new THREE.Vector2(.5, .5) }, glow: { value: 0 }, burst: { value: 0 }, dawn: { value: 0 }, t: { value: 0 }, asp: { value: ASP } }, vertexShader: FV,
+  fragmentShader: `varying vec2 v; uniform vec2 c; uniform float glow,burst,dawn,t,asp; float h(float x){return fract(sin(x*91.7)*4375.5);} float n(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
     void main(){ vec2 d=(v-c)*vec2(asp,1.)/max(1.,asp*.62); float r=length(d), a=atan(d.y,d.x); vec3 col=mix(vec3(.060,.030,.125),vec3(.010,.006,.026),smoothstep(0.,.95,r));
-      float ca=cos(a),sa=sin(a); float ray=n(ca*5.+t*.14+7.)*n(sa*6.-t*.11+3.)*n((ca+sa)*9.+t*.07+20.); col+=vec3(.55,.24,.30)*exp(-r*r*5.)*.17*glow+vec3(1.,.62,.36)*ray*exp(-r*2.)*smoothstep(0.,.35,r)*(.28*glow+1.3*burst)+vec3(1.,.66,.4)*exp(-r*r*9.)*.45*burst; gl_FragColor=vec4(col,1.); }` })); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+      float ca=cos(a),sa=sin(a); float ray=n(ca*5.+t*.14+7.)*n(sa*6.-t*.11+3.)*n((ca+sa)*9.+t*.07+20.); col+=vec3(.55,.24,.30)*exp(-r*r*5.)*.17*glow+vec3(1.,.62,.36)*ray*exp(-r*2.)*smoothstep(0.,.35,r)*(.28*glow+1.3*burst)+vec3(1.,.66,.4)*exp(-r*r*9.)*.45*burst; float low=v.y+.12; col+=dawn*(vec3(.85,.30,.15)*exp(-low*low*9.)*.42+vec3(.55,.14,.28)*exp(-low*low*2.6)*.20+vec3(1.,.6,.34)*ray*exp(-r*1.4)*.35); gl_FragColor=vec4(col,1.); }` })); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
 const loose = Array.from({ length: 18 }, (_, i) => { // pages that come loose as the camera pulls back
   const g = new THREE.PlaneGeometry(.8, .45, 12, 1), p = g.attributes.position; if (PORTRAIT) g.scale(.62, 1.5, 1); const c = .25 + .5 * rnd(i + 3); for (let j = 0; j < p.count; j++) p.setZ(j, c * p.getX(j) ** 2 * 1.6); g.computeVertexNormals();
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: i % 3 ? colours[(i * 5) % colours.length] : sketches[i / 3 % sketches.length | 0], side: THREE.DoubleSide, roughness: .8, transparent: true, envMapIntensity: .5 })); scene.add(m); return m; });
@@ -144,19 +154,35 @@ const needleShape = new THREE.Shape(); needleShape.moveTo(0, -1); needleShape.qu
 const leaves = Array.from({ length: 64 }, (_, i) => { const m = new THREE.Mesh(new THREE.ShapeGeometry(needleShape, 6), new THREE.MeshStandardMaterial({ color: ['#35c46f', '#7df09a', '#1fa65a', '#e0a060'][i % 9 === 0 ? 3 : i % 3], side: THREE.DoubleSide, roughness: .5 })); m.visible = false; scene.add(m); return m; });
 const tips = strokes.map(s => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: s.trunk ? '#ffb870' : '#9dffbe', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(m); return m; });
 
+// Storyboard pages folded into birds. They rise from behind the letters and fly off towards the light.
+const birds = Array.from({ length: PORTRAIT ? 15 : 19 }, (_, i) => {
+  const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: i % 5 === 2 ? '#ffc48a' : '#fff1d8', side: THREE.DoubleSide, roughness: .75, flatShading: true, emissive: '#5a2c20', emissiveIntensity: .5 });
+  const tri = v => { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(v.flat(2), 3)); b.computeVertexNormals(); return new THREE.Mesh(b, mat); }; // flies towards +x
+  const body = tri([[[1, .1, 0], [-.1, .12, .1], [-.1, -.14, 0]], [[1, .1, 0], [-.1, -.14, 0], [-.1, .12, -.1]], [[-.1, .1, .07], [-1, .28, 0], [-.1, -.12, 0]], [[-.1, .1, -.07], [-.1, -.12, 0], [-1, .28, 0]], [[1, .1, 0], [1.3, -.02, 0], [.9, .02, 0]]]);
+  const wing = z => tri([[[.42, .08, 0], [-.38, .08, 0], [-.12, .08, z * 1.5]], [[.42, .08, 0], [-.12, .08, z * 1.5], [.22, .12, z * .75]]]), l = wing(1), r = wing(-1); g.add(body, l, r); g.userData = { l, r }; g.rotation.order = 'YZX'; scene.add(g); return g;
+});
+function flock(t) {
+  birds.forEach((g, i) => {
+    const s = t - HIT + 1.1 - 1.5 * rnd(i + 11), u = s / 4.6, v = .8 + .4 * rnd(i + 12); g.visible = s > 0; if (!g.visible) return;
+    const at = u => [CX + (PORTRAIT ? -1.5 : -2.6) + 1.6 * (rnd(i + 13) - .5) + (PORTRAIT ? 3.1 : 5.4) * u * v + .5 * u * u, CY - 1.5 + 1.1 * rnd(i + 14) + (PORTRAIT ? 3.3 : 2.5) * (u * v) ** 1.25 + .05 * Math.sin(s * 1.9 + i), -.9 - 1.8 * rnd(i + 15) - 2.2 * u];
+    const a = at(Math.max(0, u)), b = at(Math.max(0, u) + .02), dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; g.position.set(...a); g.rotation.set(.5 + .15 * Math.sin(s * 1.3 + i), -Math.atan2(dz, dx), Math.atan2(dy, Math.hypot(dx, dz)) * .8);
+    const beat = s * (8.5 + 3 * rnd(i + 16)) + i, glide = .45 + .55 * ss(Math.sin(s * 1.4 + i * 2), -.4, .5), f = .25 + .75 * Math.sin(beat) * glide; g.userData.l.rotation.x = -f; g.userData.r.rotation.x = f; g.scale.setScalar(mix(.13, .22, rnd(i + 17)) * ss(s, 0, .5));
+  });
+}
+
 /* ---------- camera ---------- */
 const left = PORTRAIT ? 0 : MX + 10 * MK, top = PORTRAIT ? MY - 8 * MK : 1, CX = (left + SW) / 2, CY = (top + BOTTOM) / 2, FIT = (SW - left) / (PORTRAIT ? .74 : .68) / (2 * Math.tan(17.5 * Math.PI / 180) * ASP);
 const uBox = sugi.children[1], START = new THREE.Vector3(uBox.position.x + uBox.geometry.boundingBox.max.x / 2, .125, 0), D0 = PORTRAIT ? .24 : .3;
 function camera(t) {
-  const k = lin(t, T1, HIT + .15), e = 1 - (1 - k) ** 2.1, a = ss(k, 0, .22), z = e * mix(a, 1, k), d = D0 * (FIT / D0) ** z * mix(1, .955, out3(lin(t, HIT - .4 * K, P.length + 1.2)));
+  const k = lin(t, T1, HIT + .15), e = 1 - (1 - k) ** 2.1, a = ss(k, 0, .22), z = e * mix(a, 1, k), d = D0 * (FIT / D0) ** z * mix(1, .92, out3(lin(t, HIT - .4 * K, P.length + 1.2)));
   const m = ss(t, T1 + .2 * K, T1 + 1.45 * K), m2 = ss(t, P.strokes - .5 * K, HIT + .1), x = mix(mix(START.x, SW / 2, m), CX, m2), y = mix(mix(START.y, .45, m), CY, m2);
   const swing = Math.sin(Math.PI * lin(t, T1 + .12, HIT + .1) ** .75), yaw = -.72 * swing + .06 * ss(t, HIT - .5, HIT + 1) * (1 - lin(t, HIT + .2, P.length + .6)), pitch = -.3 * Math.sin(Math.PI * lin(t, T1 + .12, HIT - .2)), roll = -.1 * swing;
   cam.position.set(x + d * Math.sin(yaw) * Math.cos(pitch), y + d * Math.sin(pitch), d * Math.cos(yaw) * Math.cos(pitch)); cam.up.set(0, 1, 0); cam.lookAt(x, y, 0); cam.rotateZ(roll); return d;
 }
 function set(t) {
   camera(t); cam.updateMatrixWorld(); const c = new THREE.Vector3(SW / 2, .35, -1.5).project(cam); sky.material.uniforms.c.value.set(c.x / 2 + .5, c.y / 2 + .5);
-  const burst = t < HIT ? ss(t, HIT - .12, HIT) : Math.exp(-(t - HIT) * 2.3); Object.assign(sky.material.uniforms.glow, { value: ss(t, T1, HIT) }); sky.material.uniforms.burst.value = burst; sky.material.uniforms.t.value = t;
-  U.uWipe.value = mix(-.5, SW + .9, ss(t, HIT - .95 * K, HIT + .05)); scene.environmentRotation.set(0, mix(-1.5, .25, ss(t, T1, HIT + .6)) + .06 * (t - HIT), 0);
+  const burst = t < HIT ? ss(t, HIT - .12, HIT) : Math.exp(-(t - HIT) * 1.5); sky.material.uniforms.dawn.value = ss(t, HIT - 1.2, HIT + 1.6); flock(t); Object.assign(sky.material.uniforms.glow, { value: ss(t, T1, HIT) }); sky.material.uniforms.burst.value = burst; sky.material.uniforms.t.value = t;
+  U.uWipe.value = mix(-.5, SW + .9, ss(t, HIT - .72 * K, HIT + .05)); scene.environmentRotation.set(0, mix(-1.5, .25, ss(t, T1, HIT + .6)) + .06 * (t - HIT), 0);
   const gleam = lin(t, HIT + .5, HIT + 2.2); sweep.position.set(mix(left - .8, SW + .9, gleam), .9, .75); sweep.intensity = 7 * Math.sin(Math.PI * gleam);
   prod.children.forEach((m, i) => { const k = lin(t, HIT - (.7 - i * .034) * K, HIT - (.7 - i * .034 - .36) * K); m.visible = k > 0; m.rotation.y = -Math.PI * .62 * (1 - back(k)); m.scale.setScalar(mix(.7, 1, out3(k))); });
   strokes.forEach((s, i) => { const k = lin(t, s.t, s.t + .3 * K); s.m.visible = k > 0; if (!k) { tips[i].visible = false; return; } const e = out3(k) * .6 + k * .4; paint(s, e); s.m.material.emissiveIntensity = .55 * (1 - ss(t, s.t + .1, s.t + .8)); const p = s.curve.getPointAt(e), q = 1 - ss(t, s.t + .2 * K, s.t + .5 * K); tips[i].visible = q > 0; tips[i].position.set(p.x, p.y, .12); tips[i].scale.setScalar(.34 * q + .001); tips[i].material.opacity = .9 * q; });
@@ -178,7 +204,8 @@ const grade = shader({ m: { value: sum.texture }, a: { value: levels[0][0].textu
   float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031+seed); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
   void main(){ vec3 c=texture2D(m,v).rgb+texture2D(a,v).rgb*.30+texture2D(b,v).rgb*.45; vec2 d=(v-.5)*vec2(min(asp,1.2),min(1./asp,1.2)); c*=1.-.55*smoothstep(.25,.95,length(d)*1.25); c*=fade;
     vec3 x=max(c-.7,0.); c=min(c,.7)+.3*(1.-exp(-x/.3)); c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c)); c+=(h(gl_FragCoord.xy)-.5)*.022; gl_FragColor=vec4(c,1.); }`);
-function draw(t0, seed) {
+async function draw(t0, seed) {
+  await load(t0, t0 + .6 / P.fps);
   R.setRenderTarget(sum); R.setClearColor(0, 1); R.clear();
   for (let s = 0; s < SUB; s++) {
     const t = t0 + (s + .5) / SUB * .6 / P.fps, jx = (s + .5) / SUB - .5, jy = ((s * .618034) % 1) - .5; // open shutter, with a shifted grid for smooth edges

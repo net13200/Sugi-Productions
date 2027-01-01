@@ -26,8 +26,10 @@ def prep(shapes):
         from fontTools.ttLib import TTFont, removeOverlaps  # Baloo's letters are built from overlapping pieces; melt them together
         f = TTFont(raw); c = f.getBestCmap(); removeOverlaps.removeOverlaps(f, [c[ord(x)] for x in 'SUGIPRODCTN']); f.save(WORK / 'baloo.ttf')
     for o in shapes:
-        key = WORK / f'pages-{o}.key'; want = json.dumps([PLAN['sketches'], PLAN['frames']]) + (HERE / 'pages.py').read_text()
-        if not key.exists() or key.read_text() != want: pages.pages(PLAN, GAMES / 'videos', WORK / 'pages' / o, o); key.write_text(want)
+        key = WORK / f'pages-{o}.key'; want = json.dumps([PLAN['sketches'], PLAN['frames'], timing('shows')]) + (HERE / 'pages.py').read_text()
+        if not key.exists() or key.read_text() != want: pages.pages(PLAN, timing('shows'), GAMES / 'videos', WORK / 'pages' / o, o); key.write_text(want)
+
+def timing(what): return json.loads(subprocess.run(['node', '--input-type=module', '-e', f"import * as T from './timing.js';import fs from 'fs';console.log(JSON.stringify(T.{what}(JSON.parse(fs.readFileSync('plan.json')))))"], cwd=HERE, check=True, capture_output=True, text=True).stdout)
 
 def serve():
     class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -43,8 +45,7 @@ def main():
         for o in shapes:
             cut = [N * i // a.workers for i in range(a.workers + 1)]
             list(ThreadPoolExecutor(a.workers).map(lambda i: run('node', 'render.js', o, cut[i], cut[i + 1], parts[o][i], cwd=WORK, env=env), range(a.workers)))
-    times = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import {flips} from './timing.js';import fs from 'fs';console.log(JSON.stringify(flips(JSON.parse(fs.readFileSync('plan.json')))))"], cwd=WORK, check=True, capture_output=True, text=True).stdout)
-    sound.make(PLAN, times, WORK); (REPO / 'videos').mkdir(exist_ok=True)
+    sound.make(PLAN, timing('flips'), WORK); (REPO / 'videos').mkdir(exist_ok=True)
     for o in shapes:
         (WORK / 'list.txt').write_text(''.join(f"file '{p}'\n" for p in parts[o])); out = REPO / 'videos' / f'logo-{NAME[o]}.mp4'
         run('ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', 0, '-i', WORK / 'list.txt', '-i', WORK / 'sound.wav', '-c:v', 'libx264', '-preset', 'slow', '-crf', 21, '-maxrate', '7M', '-bufsize', '10M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-t', PLAN['length'], '-movflags', '+faststart', out)

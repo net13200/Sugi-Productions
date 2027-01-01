@@ -1,19 +1,17 @@
 {
   "fps": 30,
-  "length": 10.5,
-  "first_flip": 0.75,
-  "pull_back": 3.0,
-  "strokes": 5.25,
-  "stroke_gap": 0.225,
-  "hit": 7.05,
-  "sketches": [["trailer", 5.3], ["trailer", 17.3], ["trailer", 27.5], ["trailer", 31.5]],
+  "length": 15.0,
+  "pencil": [0.35, 2.05],
+  "land": [[2.5, 0.5], [4.0, 0.25], [7.5, 0.5], [9.5, 0]],
+  "pull_back": 4.5,
+  "strokes": 8.5,
+  "stroke_gap": 0.25,
+  "hit": 10.5,
+  "sketches": [["trailer", 4.9], ["trailer", 17.0], ["trailer", 26.4]],
   "frames": [
-    ["trailer", 27.5], ["trailer", 7.6], ["six-sided-knight", 12], ["trailer", 58.2], ["dragon-dungeon", 24],
-    ["trailer", 33.5], ["trailer", 45.3], ["dragon-dungeon", 12], ["trailer", 17.3], ["trailer", 60.3],
-    ["sugi-chess", 12], ["trailer", 55.4], ["commander-tracker", 12], ["trailer", 9.3], ["trailer", 31.6],
-    ["trailer", 49.4], ["trailer", 51.4], ["trailer", 62.2], ["ultimate-tic-tac-toe", 12], ["trailer", 41.4],
-    ["trailer", 5.3], ["dancing-chess", 12], ["trailer", 47.4], ["trailer", 21.4],
-    ["trailer", 2.4], ["avalon", 12], ["trailer", 35.5], ["trailer", 57.5], ["dragon-dungeon", 20], ["trailer", 25.5],
-    ["trailer", 13.4], ["trailer", 37.4], ["trailer", 3.2], ["trailer", 53.4], ["kingdom-ledger", 12], ["trailer", 44.6]
+    ["trailer", 26.8], ["trailer", 5.2], ["trailer", 6.9], ["dragon-dungeon", 24], ["trailer", 15.2],
+    ["trailer", 17.2], ["six-sided-knight", 12], ["trailer", 20.6], ["trailer", 31.3], ["sugi-chess", 12],
+    ["trailer", 32.9], ["dragon-dungeon", 12], ["trailer", 42.8], ["trailer", 44.8], ["trailer", 46.6],
+    ["trailer", 55.0], ["trailer", 56.7], ["trailer", 58.4], ["trailer", 62.0]
   ]
 }
