@@ -42,8 +42,8 @@ const PW = PORTRAIT ? 2 * ASP : 2 * ASP, PH = 2, LEN = PORTRAIT ? PW : PH, SEG =
 const pageMat = () => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: null }, back: { value: paper }, shade: { value: 0 } },
   vertexShader: 'varying vec2 vU; varying vec3 vN,vP; void main(){ vU=uv; vN=normalMatrix*normal; vec4 p=modelViewMatrix*vec4(position,1.); vP=p.xyz; gl_Position=projectionMatrix*p; }',
   fragmentShader: `uniform sampler2D map,back; uniform float shade; varying vec2 vU; varying vec3 vN,vP;
-    void main(){ vec3 n=normalize(vN), v=normalize(-vP); bool f=gl_FrontFacing; if(!f) n=-n; vec3 c=f?texture2D(map,vU).rgb:texture2D(back,vU).rgb*.8+.12*texture2D(map,vU).rgb;
-      float fold=${PORTRAIT ? 'vU.x' : '1.-vU.y'}; float l=.32+.68*clamp(dot(n,normalize(vec3(-.15,.35,1.))),0.,1.); float s=pow(clamp(dot(n,normalize(v+normalize(vec3(.2,.9,.6)))),0.,1.),26.)*.18;
+    void main(){ vec3 n=normalize(vN), v=normalize(-vP); bool f=gl_FrontFacing; if(!f) n=-n; vec3 c=f?texture2D(map,vU).rgb:texture2D(back,vU).rgb*.55+.2*texture2D(map,vU).rgb;
+      float fold=${PORTRAIT ? 'vU.x' : '1.-vU.y'}; float l=.58+.42*clamp(dot(n,normalize(vec3(-.15,.35,1.))),0.,1.); float s=pow(clamp(dot(n,normalize(v+normalize(vec3(.2,.9,.6)))),0.,1.),26.)*.18;
       c=c*l*(1.-shade*mix(.75,.15,fold))+s*shade*0.+s*(1.-l); gl_FragColor=vec4(c,1.); }` });
 function pageGeo() { const g = new THREE.PlaneGeometry(1, 1, PORTRAIT ? SEG : 1, PORTRAIT ? 1 : SEG); return g; }
 // Bends a page round its bound edge (top in landscape, left in portrait). p: 0 lying flat .. 1 turned over.
@@ -63,7 +63,7 @@ function drawBook(t, jx, jy) {
   for (let k = first; k < first + pool.length; k++) { const f = FL[k], p = f ? lin(t, f.t, f.t + f.d) : 0; now.push(p); }
   pool.forEach((m, i) => {
     const k = first + i; m.visible = k < deck.length && (i === 0 || now[i - 1] > 0); if (!m.visible) return;
-    m.material.uniforms.map.value = deck[k]; m.material.uniforms.shade.value = i ? Math.cos(Math.min(now[i - 1], 1) * Math.PI / 2) * .8 : 0; bend(m.geometry, now[i], -i * .006);
+    m.material.uniforms.map.value = deck[k]; m.material.uniforms.shade.value = i ? Math.cos(Math.min(now[i - 1], 1) * Math.PI / 2) * .28 : 0; bend(m.geometry, now[i], -i * .006);
   });
   const push = ss(t, 0, 1.5), fit = 1 / Math.tan(17.5 * Math.PI / 180), d = fit * mix(1.13, .965, push); bc.position.set(mix(.16, 0, push), mix(-.22, 0, push), d); bc.rotation.z = mix(-.035, 0, push); bc.lookAt(0, 0, 0); bc.rotateZ(mix(-.03, 0, push));
   bc.setViewOffset(W, H, jx, jy, W, H); R.setRenderTarget(book); R.render(bs, bc);
