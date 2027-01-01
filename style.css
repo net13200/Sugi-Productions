@@ -1,0 +1,188 @@
+:root {
+  --night: #1a0f30;
+  --plum: #2b1c40;
+  --copper: #d98a4e;
+  --copper-light: #f3b27c;
+  --leaf: #35c46f;
+  --cream: #fff1d8;
+  --dusk: #cdb9d6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--night); }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--cream);
+  font: 500 1.1rem/1.5 "Baloo 2", system-ui, sans-serif;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+img { display: block; max-width: 100%; }
+a { color: var(--copper-light); }
+:focus-visible { outline: 3px solid var(--leaf); outline-offset: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 9px 20px 7px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgba(255, 241, 216, 0.93);
+  color: #2b1c40;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.pill:hover { transform: translateY(-2px); filter: brightness(1.06); }
+.pill:active { transform: scale(0.97); }
+.pill--leaf { background: var(--leaf); color: #0c2a18; }
+.pill--copper { background: var(--copper); color: #2a1206; }
+.pill--line { background: transparent; border-color: rgba(255, 241, 216, 0.45); color: var(--cream); }
+
+/* ---------- The last frame of the logo film ---------- */
+.hero { position: relative; height: 100svh; min-height: 540px; max-height: 1100px; overflow: hidden; background: var(--night); }
+/* The tall frame is never wider than the screen needs: on narrow phones it keeps its shape and fades out below. */
+.hero img, #intro-video { display: block; width: 100%; height: min(100%, 185vw); object-fit: cover; object-position: 50% 80%; }
+.hero img { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+@media (min-aspect-ratio: 1/1) {
+  .hero img, #intro-video { height: min(100%, 60vw); object-position: 50% 42%; }
+}
+.hero-bar {
+  position: absolute;
+  z-index: 1;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(18px, env(safe-area-inset-left));
+  right: max(18px, env(safe-area-inset-right));
+  display: flex;
+  justify-content: space-between;
+}
+.hero-foot {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 clamp(28px, 6svh, 64px);
+  padding: 0 24px;
+  text-align: center;
+}
+.hero-foot p { margin: 0 auto 16px; max-width: 30em; font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.35; text-wrap: balance; }
+
+/* ---------- The films ---------- */
+main { max-width: 1180px; margin: 0 auto; padding: clamp(40px, 8vw, 96px) max(20px, env(safe-area-inset-left)) 40px; scroll-margin-top: 0; }
+.film { scroll-margin-top: 24px; }
+.film + .film { margin-top: clamp(88px, 13vw, 168px); }
+.screen {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--ratio);
+  border-radius: 18px;
+  isolation: isolate;
+}
+.screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+/* The light the screen throws into the room. */
+.screen::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4% -3% -7%;
+  border-radius: 40px;
+  background: var(--glow);
+  filter: blur(54px);
+  opacity: 0.5;
+  transition: opacity 1.6s ease 0.4s;
+}
+#sugigames-trailer { --glow: linear-gradient(100deg, #b65fa6, #ffb183 55%, #e77a6a); }
+#dragon-dungeon { --glow: linear-gradient(160deg, #5aa7e8, #58b86a 60%, #7a4bd1); }
+/* Sketch first; the colour is painted in from the left when the film comes into view (site.js adds .is-drawn to start with). */
+.is-drawn .colour { clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%); }
+.is-drawn .screen::before { opacity: 0; }
+.film .colour { clip-path: polygon(0 0, 130% 0, 100% 100%, -30% 100%); transition: clip-path 1.5s cubic-bezier(0.5, 0, 0.2, 1) 0.35s; }
+.play {
+  position: absolute;
+  left: clamp(12px, 2vw, 24px);
+  bottom: clamp(12px, 2vw, 24px);
+  width: clamp(60px, 7.5vw, 88px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 241, 216, 0.95);
+  box-shadow: 0 8px 30px rgba(26, 15, 48, 0.45);
+  transition: scale 0.2s ease;
+}
+.play::after { content: ""; position: absolute; inset: 29% 24% 29% 35%; background: #a3541f; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.screen:hover .play { scale: 1.08; }
+.time { position: absolute; right: 14px; bottom: 14px; padding: 4px 11px 2px; border-radius: 999px; background: rgba(26, 15, 48, 0.8); color: var(--cream); font-weight: 600; font-size: 1rem; line-height: 1.3; text-decoration: none; }
+
+.about h2 { margin: 0; font-weight: 800; font-size: clamp(2.3rem, 5.4vw, 3.9rem); line-height: 1.05; text-wrap: balance; }
+.about h2 small { display: block; margin-top: 2px; font-size: 0.5em; font-weight: 600; color: var(--dusk); }
+.about h2 [lang="he"] { font-family: "Noto Sans Hebrew", "Arial Hebrew", system-ui, sans-serif; }
+.about p { margin: 12px 0 0; max-width: 34em; text-wrap: pretty; }
+.about .kind { margin: 0 0 4px; color: var(--copper-light); font-weight: 800; font-size: 1.15rem; line-height: 1.2; }
+.about .facts { color: var(--dusk); font-size: 1rem; }
+.about .doors { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+
+.film--wide .about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(24px, 5vw, 72px); margin-top: clamp(28px, 4vw, 48px); }
+.about > div > p:first-child { margin-top: 0; }
+.film--tall { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
+.film--tall .about > div + div { margin-top: 12px; }
+.film--tall .screen { order: 2; width: 100%; max-width: 440px; justify-self: end; }
+
+@media (max-width: 760px) {
+  .film--wide .screen { margin: 0 -8px; }
+  .film--wide .about { display: block; }
+  .about > div + div { margin-top: 12px; }
+  .film--tall { display: block; }
+  .film--tall .screen { max-width: 400px; margin: 0 auto 34px; }
+  .doors .pill { flex: 1 1 auto; }
+}
+
+footer { margin-top: clamp(64px, 10vw, 120px); padding: 44px 24px max(44px, env(safe-area-inset-bottom)); background: linear-gradient(var(--night), #4b2a45); text-align: center; color: var(--dusk); }
+footer img { margin: 0 auto 14px; }
+footer p { margin: 4px auto; max-width: 32em; text-wrap: balance; }
+
+/* ---------- The cinema ---------- */
+#cinema {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  border: 0;
+  background: #0b0617;
+  color: var(--cream);
+}
+#cinema[open] { display: flex; flex-direction: column; gap: 10px; animation: lights 0.45s ease; }
+@keyframes lights { from { opacity: 0; } }
+.cinema-head { display: flex; align-items: center; gap: 10px; padding-left: 8px; }
+.cinema-head h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; font-size: 1.25rem; font-weight: 800; white-space: nowrap; text-overflow: ellipsis; }
+.cinema-head .pill { background: rgba(255, 241, 216, 0.14); color: var(--cream); }
+.cinema-close { width: 44px; padding: 0; }
+#cinema-video { flex: 1; min-height: 0; width: 100%; border-radius: 10px; object-fit: contain; }
+.cinema-error { margin: 0; text-align: center; }
+html:has(#cinema[open]), html.intro-open { overflow: hidden; }
+
+.toast { position: fixed; z-index: 50; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); margin: 0; max-width: calc(100% - 32px); padding: 10px 20px 8px; border-radius: 999px; background: var(--cream); color: #2b1c40; font-weight: 600; overflow-wrap: anywhere; opacity: 0; translate: -50% 12px; pointer-events: none; transition: opacity 0.25s ease, translate 0.25s ease; }
+.toast.is-visible { opacity: 1; translate: -50% 0; }
+
+/* ---------- The logo film on the first visit ---------- */
+#intro { position: fixed; inset: 0; z-index: 100; background: #120b20; transition: opacity 0.7s ease; }
+#intro:focus { outline: none; }
+#intro[hidden] { display: none; }
+#intro.is-hidden { opacity: 0; pointer-events: none; }
+@media (max-aspect-ratio: 54/100) {
+  #intro-video { -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
+}
+.intro-sound, .intro-skip { position: absolute; bottom: max(20px, env(safe-area-inset-bottom)); }
+.intro-sound { left: max(20px, env(safe-area-inset-left)); }
+.intro-skip { right: max(20px, env(safe-area-inset-right)); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

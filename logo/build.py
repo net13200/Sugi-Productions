@@ -49,5 +49,6 @@ def main():
     for o in shapes:
         (WORK / 'list.txt').write_text(''.join(f"file '{p}'\n" for p in parts[o])); out = REPO / 'videos' / f'logo-{NAME[o]}.mp4'
         run('ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', 0, '-i', WORK / 'list.txt', '-i', WORK / 'sound.wav', '-c:v', 'libx264', '-preset', 'slow', '-crf', 21, '-maxrate', '7M', '-bufsize', '10M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-t', PLAN['length'], '-movflags', '+faststart', out)
+        run('ffmpeg', '-v', 'error', '-y', '-i', out, '-vf', 'scale=iw*2/3:ih*2/3:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', 25, '-maxrate', '2600k', '-bufsize', '5200k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', out.with_name(f'logo-{NAME[o]}-web.mp4'))  # the portal's intro
         run('ffmpeg', '-v', 'error', '-y', '-sseof', '-0.1', '-i', out, '-frames:v', 1, '-q:v', 3, REPO / 'videos' / f'logo-{NAME[o]}-poster.jpg'); print(out, out.stat().st_size // 1024, 'KB')
 if __name__ == '__main__': main()
