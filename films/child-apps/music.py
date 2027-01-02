@@ -24,7 +24,7 @@ for name,(lv,pan,wet,duck) in MIX.items():
     if name not in('bass','timp','taiko','drums'): x=F('hp',110,x)
     x=x*np.array([np.cos((pan+1)*np.pi/4),np.sin((pan+1)*np.pi/4)])*1.414*db(-duck*L)[:,None]; mus+=x; send+=x*wet
 mus+=.9*hall(send); mus=mus-.28*F('bp',[1400,3800],mus)*L[:,None]      # a little room for the words
-mus*=db(-5.5*L)[:,None]; mus*=vr*.50/rms(mus); pk=vr*2.6; mus=pk*np.tanh(mus/pk)
+mus*=db(-5*L)[:,None]; mus*=vr*.50/rms(mus); pk=vr*2.6; mus=pk*np.tanh(mus/pk)
 # --- app sounds, in the key of the music (D)
 fx=np.zeros((N,2)); env=lambda n,a,d:np.minimum(1,np.arange(n)/SR/a)*np.exp(-np.arange(n)/SR/d)
 def bell(m,d=.9): n=int(d*2.5*SR); t=np.arange(n)/SR; f=hz(m); return env(n,.002,d*.45)*(np.sin(2*np.pi*f*t)+.35*np.sin(2*np.pi*3.93*f*t)*np.exp(-t*9)+.12*np.sin(4*np.pi*f*t))
@@ -48,11 +48,11 @@ for s in TL['scenes'][1:]: add(fx,s['start']-.12,w,.10); add(fx,s['start']+.1,po
 for k in range(5): add(fx,.18+k*.34,popx,.45,-.3+k*.15); add(fx,.2+k*.34,buzz([392,330,440,294,494][k]),.09,-.3+k*.15); add(fx,.27+k*.34,buzz([494,415,554,370,622][k]),.07,-.3+k*.15)   # the ads
 o=LN['open']; e=AT['end']; add(fx,o[1]-.3,w,.22); add(fx,o[1]+.1,mar(62),.2); add(fx,o[1]+1.0,mar(61),.2); add(fx,o[2]-.2,w,.2)
 for k in range(10): add(fx,o[3]-.02+k*.085,mar(74+[0,2,4,7,9,12,14,16,19,24][k]),.10,-.4+k*.09)
-for s,at in(('s1',5.1),('s1',7.1),('s2',5.09),('s3',1.88),('s4',7.5),('s5',13.76),('s6',5.1),('s7',2.02)): add(fx,AT[s]+at,popx,.35)
-for k in range(8): add(fx,AT['s5']+9.66+k*.42,popx,.16)
-add(fx,AT['s5']+14.66,mar(66),.12); [add(fx,AT['s5']+16.66+j*.1,bell(m,.5),.09) for j,m in enumerate([81,86])]
-for k in range(6): add(fx,AT['s6']+8.45+k*.17,mar(69+2*k),.13)
-for k in range(1,6): add(fx,AT['s7']+3.95+k*.5,mar([0,74,76,78,81,86][k]),.16)
+for s,at in(('s1',2.3),('s1',4.85),('s2',2.0),('s3',1.6),('s4',6.5),('s5',9.2),('s6',.4),('s7',.4)): add(fx,AT[s]+at,popx,.35)
+for k in range(8): add(fx,AT['s5']+5.9+k*.38,popx,.16)
+add(fx,AT['s5']+9.4,mar(66),.12); [add(fx,AT['s5']+10.9+j*.1,bell(m,.5),.09) for j,m in enumerate([81,86])]
+for k in range(6): add(fx,AT['s6']+4.65+k*.17,mar(69+2*k),.13)
+for k in range(1,6): add(fx,AT['s7']+2.08+k*.5,mar([0,74,76,78,81,86][k]),.16)
 add(fx,LN['end'][0]+.1,w,.3); add(fx,LN['end'][1]+.65,w,.2)
 for k in range(10): add(fx,LN['end'][2]+k*.06,popx,.1,-.5+k*.1)
 add(fx,LN['end'][4]-.1,popx,.4)

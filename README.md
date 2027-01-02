@@ -23,12 +23,12 @@ Every video has a different narrator. Pick one that is not in this list yet.
 | Video | Narrator |
 | --- | --- |
 | Dragon's Dungeon in 7 steps | not recorded |
-| How to make child-friendly apps | **Michael**, American male: voice `am_michael` of [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), speed 0.98, played 1.5 times faster at the same pitch |
+| How to make child-friendly apps | **Michael**, American male: voice `am_michael` of [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), speed 0.98, played 1.25 times faster at the same pitch |
 
 ## How to make child-friendly apps
 `videos/child-friendly-apps.mp4` (1080x1920) is generated from code in `films/child-apps/`; `build.sh` makes all of it.
 
-- `script.json`: the words, the pauses, the voice, and how many bars of music each scene lasts (1.875 s a bar), so that scenes change on the beat. `pace` plays the whole film faster (1.5 now): all other times are written for pace 1. `voice.py` speaks it and writes the timeline.
+- `script.json`: the words, the pauses, the voice, and how many bars of music each scene lasts (1.875 s a bar), so that scenes change on the beat. `pace` plays the whole film faster (1.25 now): all other times are written for pace 1. `voice.py` speaks it and writes the timeline.
 - `prep.py` makes copies of the apps with English on the screen, and `rec.cjs` films them frame by frame, playing the steps in `clips.cjs`. It reports any Hebrew it sees.
 - `cuts.json`: which clip plays when. `film.html` draws the film at any moment (the prompts are in `PILLS`), `render.cjs` turns it into video (`node render.cjs still 12.5` for one picture), `score.py` is the music, one theme that changes with every step (FluidR3 GM samples, MIT licence, played by FluidSynth), and `music.py` adds the sounds and mixes. Times in `cuts.json`, `PILLS` and the sounds are in seconds of their scene, so check a scene after changing its words.
 

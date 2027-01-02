@@ -1,14 +1,15 @@
 [
-{"clip": "little", "scene": "s1", "at": 0, "end": 6.99, "from": 0.0},
-{"clip": "parity", "scene": "s1", "at": 6.99, "end": 99, "from": 0.2},
-{"clip": "colors", "scene": "s2", "at": 0, "end": 4.11, "from": 0.2},
-{"clip": "hint", "scene": "s2", "at": 4.11, "end": 99, "from": 0.0},
-{"clip": "tune", "scene": "s3", "at": 0, "end": 3.75, "from": 0.0},
-{"clip": "chest", "scene": "s3", "at": 3.75, "end": 99, "from": 0.0},
-{"clip": "little", "scene": "s4", "at": 0, "end": 4.4, "from": 4.7},
-{"clip": "before", "scene": "s4", "at": 4.4, "end": 8.7, "from": 0.0, "tag": "Before"},
-{"clip": "after", "scene": "s4", "at": 8.7, "end": 99, "from": 0.0, "speed": 0.88, "tag": "After"},
-{"clip": "owl", "scene": "s5", "at": 0, "end": 5.56, "from": 0.0},
-{"clip": "math1", "scene": "s6", "at": 0, "end": 5.05, "from": 0.0, "speed": 0.45, "hold": 1.5, "tag": "Level 1"},
-{"clip": "math3", "scene": "s6", "at": 5.05, "end": 8.3, "from": 0.3, "speed": 1.0, "hold": 3.5, "tag": "Hardest"}
+{"clip": "little", "scene": "s1", "at": 0, "end": 4.85, "from": 0.0},
+{"clip": "parity", "scene": "s1", "at": 4.85, "end": 99, "from": 0.2},
+{"clip": "colors", "scene": "s2", "at": 0, "end": 3.0, "from": 0.3},
+{"clip": "hint", "scene": "s2", "at": 3.0, "end": 7.4, "from": 2.3},
+{"clip": "hint", "scene": "s2", "at": 7.4, "end": 99, "from": 7.7, "join": 1},
+{"clip": "tune", "scene": "s3", "at": 0, "end": 2.9, "from": 0.0},
+{"clip": "chest", "scene": "s3", "at": 2.9, "end": 99, "from": 2.3},
+{"clip": "little", "scene": "s4", "at": 0, "end": 4.2, "from": 4.7},
+{"clip": "before", "scene": "s4", "at": 4.2, "end": 8.0, "from": 0.0, "tag": "Before"},
+{"clip": "after", "scene": "s4", "at": 8.0, "end": 99, "from": 0.0, "speed": 0.88, "tag": "After"},
+{"clip": "owl", "scene": "s5", "at": 0, "end": 5.4, "from": 0.0},
+{"clip": "math3", "scene": "s6", "at": 0, "end": 2.35, "from": 0.9, "speed": 1.1, "hold": 3.5, "tag": "Hardest"},
+{"clip": "math1", "scene": "s6", "at": 2.35, "end": 4.5, "from": 0.3, "speed": 0.8, "hold": 1.5, "tag": "Level 1"}
 ]

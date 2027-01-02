@@ -1,7 +1,7 @@
 {
  "voice": "am_michael",
  "speed": 0.98,
- "pace": 1.5,
+ "pace": 1.25,
  "bar": 1.875,
  "scenes": [
   {
@@ -40,17 +40,16 @@
      "Focus on one child.",
      0.45
     ],
-    "Don't build for every kid. Build for one.",
     [
      "Say how old they are,",
-     0.5
+     1.1
     ],
     [
      "and what they already know.",
-     1.3
+     0
     ]
    ],
-   "bars": 6
+   "bars": 5
   },
   {
    "id": "s2",
@@ -59,23 +58,22 @@
    "lines": [
     [
      "Learning comes first.",
-     0.35
+     0.3
     ],
-    "The experience matters more than right or wrong.",
     [
-     "So no timer, no score, and no red X.",
-     0.5
+     "The experience matters more than right or wrong.",
+     0.35
     ],
     [
      "A mistake gets a gentle hint.",
-     0.9
+     0.6
     ],
     [
-     "If it's still hard, show the answer, and keep going.",
-     0.6
+     "Still hard? Show the answer, and keep going.",
+     0
     ]
    ],
-   "bars": 8
+   "bars": 6
   },
   {
    "id": "s3",
@@ -84,22 +82,18 @@
    "lines": [
     [
      "Make it fun.",
-     0.4
+     0.35
     ],
     [
      "A game is a great tool for learning.",
-     0.7
+     0.35
     ],
     [
      "Spelling practice turned into a treasure chest.",
-     0.6
-    ],
-    [
-     "Spell the word, and it opens.",
-     0.9
+     0
     ]
    ],
-   "bars": 6
+   "bars": 4
   },
   {
    "id": "s4",
@@ -108,26 +102,22 @@
    "lines": [
     [
      "Play it together.",
-     0.4
+     0.35
     ],
     [
      "Sit down with your kid, and see what works.",
-     0.5
+     0.35
     ],
     [
-     "Our counting game had little numbers on every item.",
-     0.5
+     "Our counting game had numbers on every item.",
+     0.45
     ],
     [
      "We took them out.",
-     0.4
-    ],
-    [
-     "Now you can count in any order.",
-     1.0
+     0
     ]
    ],
-   "bars": 7
+   "bars": 6
   },
   {
    "id": "s5",
@@ -136,26 +126,22 @@
    "lines": [
     [
      "Give it a natural voice.",
-     0.4
+     0.35
     ],
     [
      "If a child can't read, the voice is the app.",
      0.4
     ],
     [
-     "And a phone's built-in voice can sound like a robot.",
-     0.5
+     "So we recorded every line with a natural AI voice,",
+     0.3
     ],
     [
-     "So we recorded every line in advance, with a natural AI voice.",
-     0.436
-    ],
-    [
-     "Then we listened, and fixed the words that sounded off.",
-     0.9
+     "and fixed the words that sounded off.",
+     0
     ]
    ],
-   "bars": 10
+   "bars": 7
   },
   {
    "id": "s6",
@@ -164,22 +150,18 @@
    "lines": [
     [
      "Ask to see the hardest part.",
-     0.5
+     0.45
     ],
     [
      "Anyone can check level one.",
-     0.9
+     0.45
     ],
     [
-     "Ask for the hardest level,",
-     0.6
-    ],
-    [
-     "and make sure the steps on the way are small.",
-     1.2
+     "Make sure the steps on the way are small.",
+     0
     ]
    ],
-   "bars": 6
+   "bars": 5
   },
   {
    "id": "s7",
@@ -188,18 +170,14 @@
    "lines": [
     [
      "Reuse what worked.",
-     0.4
-    ],
-    [
-     "Never start from zero.",
-     0.5
+     0.45
     ],
     [
      "Every new app learns from the one before it.",
-     1.6
+     0
     ]
    ],
-   "bars": 5
+   "bars": 4
   },
   {
    "id": "end",

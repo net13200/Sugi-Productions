@@ -55,33 +55,33 @@ if __name__=='__main__':
     t5=t+5*BAR; boom(t5,104); each('open','D G',many(hold('strings',66),strum(66),low(88),gallop(58),drums(RIDE,82)),5)
     line('horn',' '.join(T1.split()[:16]),t5,104,-12); line('glock',' '.join(T1.split()[:16]),t5,46,12); up('picc','D6 E6 F#6 A6',t5+1.75*BAR,52)
     # 1: setting out, flute and guitar
-    t=AT['s1']; C='D G Bm A G A'; each('s1',C,many(pick(68),low(78),drums(TRAIL,70))); each('s1','- - D G G A'.replace('- - D G','- - Bm A'),hold('slow',40,(2,3,4)))
-    line('flute',T1+' B4 1 D5 1 G5 1.5 F#5 .5 E5 2 C#5 1 E5 1',t,84); line('pizz','- 8 - 2 D4 1 F#4 1 - 2 C#4 1 E4 1 G4 .5 B4 .5 D5 1 - 2 A4 .5 C#5 .5 E5 1 - 2',t,66,leg=.4)
+    t=AT['s1']; C='D G Bm G A'; each('s1',C,many(pick(68),low(78),drums(TRAIL,70))); each('s1','- - Bm G A',hold('slow',40,(2,3,4)))
+    line('flute',' '.join(T1.split()[:24])+' B4 1 D5 1 G5 1.5 F#5 .5 E5 2 C#5 1 E5 1',t,84); line('pizz','- 8 - 2 D4 1 F#4 1 - 2 G4 .5 B4 .5 D5 1 - 2 A4 .5 C#5 .5 E5 1 - 2',t,66,leg=.4)
     # 2: gentle, clarinet over the harp
-    t=AT['s2']; C='G D Em Bm G D C A'; each('s2',C,many(pick(60,(0,1,2,3,4,3,2,1),'harp'),hold('slow',50,(1,2,3))))
-    each('s2',C,lambda c,t,i:note('cello',V(c)[0],t,BAR*1.02,64)); each('s2','- - - - G D C A',many(drums(dict(shk=TRAIL['shk'],tri=[(0,.4)]),56),low(60)))
-    line('clar','B4 1.5 D5 .5 G5 2 F#5 2 A4 2 G4 1 B4 1 E5 1.5 D5 .5 D5 3 - 1 B4 1.5 D5 .5 G5 1 B5 1 A5 2 F#5 2 G5 1.5 E5 .5 C5 2 E5 3 - 1',t,82)
-    line('cel','- 7 A5 .5 D6 .5 - 7 F#5 .5 B5 .5 - 7 F#5 .5 A5 .5 - 6 C#6 .5 E6 .5 A6 1',t,50)
+    t=AT['s2']; C='G D Em Bm C A'; each('s2',C,many(pick(60,(0,1,2,3,4,3,2,1),'harp'),hold('slow',50,(1,2,3))))
+    each('s2',C,lambda c,t,i:note('cello',V(c)[0],t,BAR*1.02,64)); each('s2','- - - Bm C A',many(drums(dict(shk=TRAIL['shk'],tri=[(0,.4)]),56),low(60)))
+    line('clar','B4 1.5 D5 .5 G5 2 F#5 2 A4 2 G4 1 B4 1 E5 1.5 D5 .5 D5 3 - 1 G5 1.5 E5 .5 C5 2 E5 3 - 1',t,82)
+    line('cel','- 7 A5 .5 D6 .5 - 7 F#5 .5 B5 .5 - 6 C#6 .5 E6 .5 A6 1',t,50)
     # 3: play, marimba and piccolo
-    t=AT['s3']; C='Bm G D/F# A G A'; each('s3',C,many(pick(70,(0,3,2,4,1,3,2,4),'mar'),low(80,'pizz'),low(56),drums(PLAY,78)))
-    line('picc','B4 1 D5 1 F#5 1.5 E5 .5 D5 1 G5 1 B5 2 A5 .5 G5 .5 F#5 1 D5 1 F#5 1 E5 1 F#5 1 E5 2 G5 .5 A5 .5 B5 .5 C#6 .5 D6 2 C#6 1 B5 1 A5 2',t,76,0,.8)
-    line('bassoon','- 4 - 2 B2 .5 D3 .5 G3 1 - 4 - 2 A2 .5 C#3 .5 E3 1 - 2 G3 .5 F#3 .5 E3 1',t,76,leg=.6); line('xyl','- 16 G5 .5 A5 .5 B5 .5 C#6 .5 D6 2',t,44,leg=.4)
+    t=AT['s3']; C='Bm G D/F# A'; each('s3',C,many(pick(70,(0,3,2,4,1,3,2,4),'mar'),low(80,'pizz'),low(56),drums(PLAY,78)))
+    line('picc','B4 1 D5 1 F#5 1.5 E5 .5 D5 1 G5 1 B5 2 A5 .5 G5 .5 F#5 1 D5 1 F#5 1 E5 .5 F#5 .5 G5 .5 A5 .5 B5 1 C#6 1',t,76,0,.8)
+    line('bassoon','- 4 - 2 B2 .5 D3 .5 G3 1 - 4 - 2 A2 .5 C#3 .5 E3 1',t,76,leg=.6); line('xyl','- 12 - 1 G5 .5 A5 .5 B5 1 C#6 1',t,44,leg=.4)
     # 4: together, a fiddle and a flute in thirds
-    t=AT['s4']; C='D G Bm A D C A'; each('s4',C,many(strum(58),low(80),drums(RIDE,66)))
-    M=T1+' D5 1.5 E5 .5 F#5 1 A5 1 G5 1.5 E5 .5 C5 1 G5 1 E5 3 - 1'; line('fiddle',M,t,78); line('flute','F#5 1.5 G5 .5 A5 1 D6 1 D6 1.5 C#6 .5 B5 1 B5 1 D6 1.5 E6 .5 D6 1 B5 1 C#6 3 - 1 F#5 1.5 G5 .5 A5 1 D6 1 E6 1.5 C6 .5 G5 1 C6 1 C#6 3 - 1',t,66)
+    t=AT['s4']; C='D G Bm A C A'; each('s4',C,many(strum(58),low(80),drums(RIDE,66)))
+    M=T1+' G5 1.5 E5 .5 C5 1 G5 1 E5 3 - 1'; line('fiddle',M,t,78); line('flute','F#5 1.5 G5 .5 A5 1 D6 1 D6 1.5 C#6 .5 B5 1 B5 1 D6 1.5 E6 .5 D6 1 B5 1 C#6 3 - 1 E6 1.5 C6 .5 G5 1 C6 1 C#6 3 - 1',t,66)
     # 5: the voice: everything makes room, then walks on
-    t=AT['s5']; C='Bm G D A Bm G D/F# G C A'; each('s5',C,many(hold('slow',52,(1,2,3,4)),pick(46,(0,2,3,4,3,2,3,2),'piano')))
-    line('cello','F#3 3 E3 1 D3 4 F#3 3 D3 1 E3 4 F#3 1.5 G3 .5 A3 1 B3 1 G3 3 D3 1 A3 3 F#3 1 B3 2 D4 2 C4 2 G3 2 A3 4',t,82)
-    line('oboe','- 16 D5 1.5 E5 .5 F#5 2 B4 1.5 D5 .5 G5 2 F#5 2 D5 2 G5 1.5 A5 .5 B5 2 C6 1.5 B5 .5 A5 1 G5 1 A5 3 - 1',t,68)
-    each('s5','Bm G D/F# G C A',many(low(66),drums(TRAIL,58)),4); line('cel','- 14 E5 .5 A5 .5 C#6 1',t,46)
+    t=AT['s5']; C='Bm G D A G C A'; each('s5',C,many(hold('slow',52,(1,2,3,4)),pick(46,(0,2,3,4,3,2,3,2),'piano')))
+    line('cello','F#3 3 E3 1 D3 4 F#3 3 D3 1 E3 4 B3 2 D4 2 C4 2 G3 2 A3 4',t,82)
+    line('oboe','- 16 G5 1.5 A5 .5 B5 2 C6 1.5 B5 .5 A5 1 G5 1 A5 3 - 1',t,68)
+    each('s5','G C A',many(low(66),drums(TRAIL,58)),4); line('cel','- 14 E5 .5 A5 .5 C#6 1',t,46)
     # 6: the climb: every bar one step higher
-    t=AT['s6']; C='Em F#m G A Bm C'
+    t=AT['s6']; C='Em F#m G C A'
     for i,c in enumerate(C.split()):
-        a=t+i*BAR; x=i*5; gallop(40+x*1.5)(c,a,i); hold('strings',32+x*1.3)(c,a,i); low(74+i*2)(c,a,i); drums(RIDE,58+i*5)(c,a,i); note('timp',V(c)[0] if V(c)[0]<50 else V(c)[0]-12,a,.9,64+x); note('timp',V(c)[0] if V(c)[0]<50 else V(c)[0]-12,a+3*B,.5,50+x)
-    line('horn','- 2 E4 1 G4 1 C#4 1.5 F#4 .5 A4 2 D4 1.5 G4 .5 B4 2 E4 1.5 A4 .5 C#5 2 F#4 1.5 B4 .5 D5 2 G4 1.5 C5 .5 E5 1 G5 1',t,80); swell(t+5*BAR,1,70)
+        a=t+i*BAR; x=i*6; gallop(40+x*1.5)(c,a,i); hold('strings',32+x*1.3)(c,a,i); low(74+i*2)(c,a,i); drums(RIDE,58+i*5)(c,a,i); note('timp',V(c)[0] if V(c)[0]<50 else V(c)[0]-12,a,.9,64+x); note('timp',V(c)[0] if V(c)[0]<50 else V(c)[0]-12,a+3*B,.5,50+x)
+    line('horn','- 2 E4 1 G4 1 C#4 1.5 F#4 .5 A4 2 D4 1.5 G4 .5 B4 2 G4 1.5 C5 .5 E5 2 A4 1 C#5 1 E5 1 G5 1',t,80); swell(t+4*BAR,1,70)
     # 7: the whole theme, everybody
-    t=AT['s7']; boom(t,106); C='D G C A D'; each('s7',C,many(hold('strings',70),strum(66),low(92),gallop(62),drums(RIDE,82),hold('brass',44,(1,2,3))))
-    M=T2+' D5 1 F#5 1 A5 2'; line('horn',M,t,104,-12); line('strings',M,t,86); line('trpt',M,t,62); line('glock',M,t,42,12); line('strings','- 18 G4 1 A4 1',t,60)
+    t=AT['s7']; boom(t,106); C='D G C A'; each('s7',C,many(hold('strings',70),strum(66),low(92),gallop(62),drums(RIDE,82),hold('brass',44,(1,2,3))))
+    M=T2; line('horn',M,t,104,-12); line('strings',M,t,86); line('trpt',M,t,62); line('glock',M,t,42,12)
     # the end: the theme alone, a question; and home
     t=AT['end']; each('end','G D Em C A',many(hold('slow',46,(1,2,3)),pick(54,(0,1,2,3,4,3,2,3),'harp')))
     line('piano','B4 1.5 D5 .5 G5 2 F#5 2 D5 2 G4 1 B4 1 E5 1.5 F#5 .5 G5 1.5 E5 .5 C5 1 E5 1 C#5 1 E5 1 A5 2',t,80); line('flute','- 12 G5 1.5 E5 .5 C5 1 E5 1 C#5 1 E5 1 A5 2',t,56); swell(t+4*BAR,1,76); each('end','A',gallop(66),4)
