@@ -71,14 +71,18 @@
     ],
     [
      "A mistake gets a gentle hint.",
-     0.3
+     0.5
     ],
     [
-     "Still hard? Show the answer.",
+     "Still hard?",
+     0.4
+    ],
+    [
+     "Show the answer.",
      0
     ]
    ],
-   "bars": 5
+   "bars": 6
   },
   {
    "id": "s3",

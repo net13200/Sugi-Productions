@@ -3,7 +3,7 @@
 {"clip": "parity", "scene": "s1", "at": 4.85, "end": 99, "from": 0.2},
 {"clip": "colors", "scene": "s2", "at": 0, "end": 3.0, "from": 0.3},
 {"clip": "hint", "scene": "s2", "at": 3.0, "end": 7.4, "from": 2.3},
-{"clip": "hint", "scene": "s2", "at": 7.4, "end": 99, "from": 8.3, "join": 1},
+{"clip": "hint", "scene": "s2", "at": 7.4, "end": 99, "from": 7.7, "join": 1},
 {"clip": "tune", "scene": "s3", "at": 0, "end": 2.9, "from": 0.0},
 {"clip": "chest", "scene": "s3", "at": 2.9, "end": 99, "from": 2.3},
 {"clip": "little", "scene": "s4", "at": 0, "end": 4.2, "from": 4.7},
