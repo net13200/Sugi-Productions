@@ -1,0 +1,99 @@
+<!DOCTYPE html><meta charset="utf-8"><style>
+@font-face{font-family:Baloo;src:url(baloo2.woff2);font-weight:400 800}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;font-family:Baloo,sans-serif;color:#2e1a47;position:relative;background:#ffd86b}
+#bg,.blob{position:absolute}#bg{inset:0}.blob{border-radius:50%;background:#fff;opacity:.22}
+#segs{position:absolute;top:56px;left:60px;right:60px;display:flex;gap:12px}#segs i{flex:1;height:12px;border-radius:6px;background:rgba(46,26,71,.18);overflow:hidden}#segs b{display:block;height:100%;background:#2e1a47;border-radius:6px}
+#head{position:absolute;top:96px;left:0;right:0;height:150px;display:flex;align-items:center;justify-content:center;gap:24px;font-weight:800;font-size:74px;line-height:1}
+#num{width:96px;height:96px;border-radius:50%;background:#ff5d8f;color:#fff;display:grid;place-items:center;font-size:62px;padding-top:8px;box-shadow:0 8px 0 #c93a68;flex:none}#title{padding-top:10px;white-space:nowrap}
+#pill{position:absolute;left:70px;right:70px;top:262px;min-height:128px;background:#fff;border-radius:44px;border-bottom-left-radius:12px;padding:24px 90px 16px 40px;font-size:42px;line-height:1.18;font-weight:500;box-shadow:0 12px 30px rgba(46,26,71,.18);transform-origin:0 100%}
+#pill b{font-weight:800;background:linear-gradient(#ffe27a,#ffe27a) 0 70%/100% 46% no-repeat}#pill u{text-decoration:none;opacity:0}#ok{position:absolute;right:26px;bottom:24px;width:50px;height:50px;border-radius:50%;background:#2fae63;color:#fff}
+#phone{position:absolute;left:220px;top:432px;width:640px;height:1244px;border-radius:78px;background:#2e1a47;padding:22px;box-shadow:0 30px 70px rgba(46,26,71,.35)}
+#screen{width:596px;height:1200px;border-radius:58px;overflow:hidden;position:relative;background:#fdf6e6}#screen img{width:600px;height:1200px;position:absolute;left:-2px;top:0}
+#tag{position:absolute;left:50%;top:-30px;translate:-50% 0;background:#2e1a47;color:#fff;font-weight:800;font-size:44px;padding:10px 38px 2px;border-radius:40px;border:6px solid #fff}
+#cap{position:absolute;left:50px;right:50px;top:1700px;height:170px;display:flex;align-items:center;justify-content:center}
+#cap span{background:#2e1a47;color:#fff;border-radius:34px;padding:20px 40px 10px;font-size:54px;font-weight:700;line-height:1.14;text-align:center;text-wrap:balance}
+.card{position:absolute;inset:0;padding:40px 34px;background:linear-gradient(#fdf6e6,#e8f6ef)}
+.ln{display:flex;align-items:center;gap:20px;background:#fff;border-radius:26px;padding:20px 22px 14px;margin-bottom:18px;font-size:34px;font-weight:600;box-shadow:0 5px 14px rgba(46,26,71,.1);height:96px}.ln svg{flex:none}.ln em{flex:1;font-style:normal;white-space:nowrap}
+.dot{width:50px;height:50px;border-radius:50%;flex:none;display:grid;place-items:center;background:#2fae63;margin-top:-6px}
+#layer{position:absolute;inset:0}.ic{position:absolute;border-radius:22.5%;overflow:hidden;box-shadow:0 14px 30px rgba(46,26,71,.28);background:#fdf6e6}.ic img,.ic svg{width:100%;height:100%;display:block}
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:800;line-height:1.05}
+</style><div id="bg"></div><div id="segs"></div><div id="head"><div id="num"></div><div id="title"></div></div><div id="pill"></div>
+<div id="phone"><div id="screen"><img id="shot"><div id="over"></div></div><div id="tag"></div></div><div id="layer"></div><div id="cap"><span></span></div>
+<script>
+const $=(i)=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const pop=(x)=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+let TL,CUTS,NF={},L={};const IMG={};
+const COL={open:['#ffe08a','#ffb36b'],s1:['#ffc2d6','#ff94b0'],s2:['#a9ecc6','#63d3a0'],s3:['#ffe48c','#ffc24d'],s4:['#b5e0ff','#7bbdff'],s5:['#dcc8ff','#b797ff'],s6:['#ffcfae','#ff9f78'],s7:['#b6f0e6','#6fd6cb'],end:['#ffe08a','#ffb36b']};
+const PILLS=[ // at, until, text, seconds to type
+ [17.3,19.2,'I want to create an educational game for **my 3 year old**.',1.0],
+ [19.3,22.75,'The child is in first grade and **already knows odd and even**.',1.3],
+ [28.0,38.2,'**No timer, no score, no red X.** A mistake gets a hint.',2.0],
+ [40.3,49.3,'I want him to **learn via a game**.',1.3],
+ [57.0,63.0,'**Don’t write the little numbers** next to the items, and allow clicking them in any order.',1.7],
+ [77.0,81.7,'**Let me hear the corrections** first.',1.2],
+ [87.0,93.2,'Does the difficulty increase gradually? **Show me hard exercises.**',1.6],
+ [95.4,101.9,'First **read the other apps** to understand **what I’ve done there**.',1.7]];
+const ICONS=['sugipaint','aleph','one','einsof','tune-town','sugi-chess','heshbon','secret-word','katantanim','dragon-dungeon'];
+const NAME={sugipaint:'SugiPaint',aleph:'Aleph',one:'One',einsof:'Infinity','tune-town':'Tune Town','sugi-chess':'Sugi Chess',heshbon:'Arithmetic','secret-word':'Secret Word',katantanim:'Little Ones','dragon-dungeon':'Dragon’s Dungeon'};
+const bgw='<defs><linearGradient id="w" x2="1" y2="1"><stop stop-color="#fdf6e0"/><stop offset="1" stop-color="#e4f5f1"/></linearGradient><linearGradient id="o" x2="1" y2="1"><stop stop-color="#ffcf76"/><stop offset="1" stop-color="#ffa26a"/></linearGradient></defs>';
+const art=(n)=>n=='aleph'?`<svg viewBox="0 0 100 100">${bgw}<rect width="100" height="100" fill="url(#w)"/><path d="M26 80 L48 22" stroke="#a9693c" stroke-width="13" stroke-linecap="round"/><path d="M50 22 L74 80" stroke="#8d5230" stroke-width="13" stroke-linecap="round"/><path d="M38 59 H63" stroke="#4fc878" stroke-width="11" stroke-linecap="round"/></svg>`
+ :n=='secret-word'?`<svg viewBox="0 0 100 100">${bgw}<rect width="100" height="100" fill="url(#o)"/>${['A','?','C'].map((c,i)=>`<rect x="${9+i*28.5}" y="35" width="25" height="29" rx="6" fill="${i==1?'#ff5d8f':'#fff'}"/><text x="${21.5+i*28.5}" y="57.5" font-size="22" font-weight="800" text-anchor="middle" fill="${i==1?'#fff':'#3a2e5c'}" font-family="Baloo">${c}</text>`).join('')}<path d="M12 74H88" stroke="#b9753f" stroke-width="3" stroke-dasharray="0 6.3" stroke-linecap="round"/></svg>`:`<img src="icons/${n}.png">`;
+const ic=(n,x,y,s,k,r=0,o=1)=>`<div class="ic" style="left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;opacity:${o};transform:scale(${k}) rotate(${r}deg)">${art(n)}</div>`;
+const wave=(seed,w,c,n=16,sq=0)=>{let s='';for(let i=0;i<n;i++){const h=sq?[30,8][i%2]:6+26*Math.abs(Math.sin(seed*3.1+i*1.7)*Math.cos(i*.6+seed));s+=`<rect x="${i*w/n}" y="${22-h/2}" width="${w/n*.55}" height="${h}" rx="${sq?0:3}" fill="${c}"/>`}return`<svg width="${w}" height="44">${s}</svg>`};
+const check='<svg width="30" height="30" viewBox="0 0 30 30"><path d="M6 16l6 6 12-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+async function load(){TL=await(await fetch('timeline.json')).json();CUTS=await(await fetch('cuts.json')).json();for(const c of CUTS)NF[c.clip]=(await(await fetch(`clips/${c.clip}.json`)).json()).frames;
+ const pre=['aleph'];ICONS.forEach(n=>{if(!/aleph|secret/.test(n)){const i=new Image;i.src=`icons/${n}.png`;IMG[n]=i}});await Promise.all(Object.values(IMG).map(i=>i.decode()));await document.fonts.load('800 40px Baloo');window.ready=1}
+const LINES=['Find the red balloon!','Let’s count together!','Who says woof?','Which one is bigger?','Spell the word: star','Where is the circle?','Almost! Try again.','Well done!'];
+async function draw(t){
+ const sc=TL.scenes.find(s=>t<s.end)||TL.scenes.at(-1),i=TL.scenes.indexOf(sc),u=t-sc.start,left=sc.end-t,c=COL[sc.id],step=i>0&&i<8;
+ // backdrop: the new colour opens as a circle
+ const pc=COL[(TL.scenes[i-1]||sc).id],g=(c)=>`linear-gradient(160deg,${c[0]},${c[1]})`,r=i?ss(0,.55,u)*2100:3000;
+ let b=`<div style="position:absolute;inset:0;background:${g(pc)}"></div><div style="position:absolute;inset:0;background:${g(c)};clip-path:circle(${r}px at 540px 170px)"></div>`;
+ [[120,500,260],[960,820,340],[80,1350,300],[1000,1650,240],[560,300,160]].forEach(([x,y,s],k)=>b+=`<div class="blob" style="left:${x-s/2+30*Math.sin(t*.5+k*2)}px;top:${y-s/2+40*Math.cos(t*.4+k)}px;width:${s}px;height:${s}px"></div>`);
+ if(sc.id=='end'){const k=ss(108.9,109.8,t);b+=`<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#4a2b63,#1a0f30);opacity:${k}"></div>`}
+ $('bg').innerHTML=b;
+ $('segs').innerHTML=step||sc.id=='open'?TL.scenes.slice(1,8).map(s=>`<i><b style="width:${100*cl((t-s.start)/(s.end-s.start))}%"></b></i>`).join(''):'';
+ const H=pop(u/.45);
+ $('num').style.display=step?'':'none';$('num').textContent=i;$('num').style.transform=`scale(${Math.max(0,H)})`;
+ $('title').textContent=step?sc.title:sc.id=='open'?'How to make child-friendly apps':'';$('title').style.fontSize=step?(sc.title.length>22?64:74)+'px':'66px';
+ const th=step?ss(.1,.45,u):1;$('title').style.opacity=th;$('title').style.transform=`translateX(${(1-th)*50}px)`;
+ // prompt
+ const p=PILLS.find(p=>t>=p[0]&&t<p[1]);$('pill').style.display=p?'':'none';
+ if(p){const a=t-p[0];let n=Math.floor(cl((a-.25)/p[3])*p[2].replace(/\*\*/g,'').length),bold=0,h='';for(const part of p[2].split('**')){const s=part.slice(0,Math.max(0,n)),z=part.slice(Math.max(0,n));n-=part.length;h+=(bold&&s?`<b>${s}</b>`:s)+`<u>${z}</u>`;bold^=1}
+  const d=cl((a-p[3]-.35)/.3);$('pill').innerHTML=h+`<div id="ok" style="transform:scale(${pop(d)*(d>0)});display:grid;place-items:center">${check}</div>`;const k=pop(a/.35);$('pill').style.transform=`scale(${.6+.4*k})`;$('pill').style.opacity=cl(a/.15)*cl((p[1]-t)/.15)}
+ // phone
+ const cut=CUTS.find(c=>t>=c.at&&t<c.end);let layer='',over='',phone=!!cut;
+ if(cut){let f=cut.from+(t-cut.at)*(cut.speed||1);if(cut.hold)f=Math.min(f,cut.hold);f=Math.min(NF[cut.clip]-1,Math.round(f*30));const s=`clips/${cut.clip}/${String(f).padStart(4,'0')}.jpg`;if($('shot').dataset.s!=s){$('shot').dataset.s=s;$('shot').src=s;await $('shot').decode()}}
+ const a0=cut?t-cut.at:9;let px=0,pr=Math.sin(t*.7)*.5,ps=1;
+ if(cut){ps=.96+.04*pop(a0/.3);if(u<.5&&i)ps*=.9+.1*pop(u/.5)}
+ $('tag').style.display=cut&&cut.tag?'':'none';$('tag').textContent=cut?.tag||'';$('tag').style.background=cut?.tag=='After'?'#2fae63':cut?.tag=='Hardest'?'#e0457a':'#2e1a47';$('tag').style.transform=`scale(${pop(a0/.3)})`;
+ // 1: many kids, then one
+ if(t>14.5&&t<17.25){const f=ss(16.0,16.5,t);['👧','🧒','👦','👧🏽','👦🏾','🧒🏻','👧🏼'].forEach((e,k)=>{const q=pop((t-14.6-k*.06)/.3),one=k==3;layer+=`<div style="position:absolute;left:${540+(k-3)*132-55}px;top:${268}px;font-size:${98}px;line-height:1.3;opacity:${one?1:(1-.85*f)};transform:scale(${Math.max(0,q)*(one?1+.25*f:1-.25*f)})">${e}</div>`})}
+ // 2: what went wrong is only a hint
+ // 5: voice
+ if(sc.id=='s5'){
+  if(t<68.8){const k=ss(65.5,66,t);for(let q=0;q<3;q++){const z=((t*.7+q/3)%1);layer+=`<div style="position:absolute;left:${313-60-z*190}px;top:${500-60-z*190}px;width:${120+z*380}px;height:${120+z*380}px;border:10px solid #ff5d8f;border-radius:50%;opacity:${k*(1-z)*.8}"></div>`}}
+  else{phone=true;const rob=t<72.2;
+   if(rob){const z=pop((t-68.8)/.35),j=Math.floor(t*9)%2*6;over=`<div class="card" style="text-align:center;padding-top:300px"><div style="font-size:250px;line-height:1.1;transform:scale(${z}) rotate(${j-3}deg)">🤖</div><div style="margin-top:40px">${wave(Math.floor(t*8),440,'#8b7aa8',14,Math.floor(t*6)%2)}</div><div style="font-size:42px;font-weight:700;margin-top:30px;letter-spacing:6px;color:#6b5a8c">WELL. DONE. MI. A.</div></div>`}
+   else{over=`<div class="card"><div style="font-size:46px;font-weight:800;margin:14px 6px 22px">🎙️ Every line, recorded</div>`+LINES.map((l,k)=>{const at=72.9+k*.42,q=pop((t-72.3-k*.07)/.3),done=t>at,bad=k==4&&t>77.9&&t<79.9,fx=k==4&&t>=79.9;return`<div class="ln" style="transform:scale(${Math.max(0,q)*(k==4&&t>77.9?1+.05*ss(77.9,78.2,t):1)});${bad?'background:#fff0c9;outline:5px solid #ffb02e':fx?'outline:5px solid #2fae63':''}"><em>${l}</em>${wave(k+2+(fx?4:0)+(t>at-.4&&t<at||bad?Math.floor(t*12):0),90,bad?'#ffb02e':'#ff5d8f',9)}<div class="dot" style="background:${bad?'#ffb02e':done?'#2fae63':'#e5dff0'}">${bad?`<svg width="34" height="34" viewBox="0 0 24 24" style="transform:rotate(${t*300}deg)"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`:done?check:''}</div></div>`}).join('')+'</div>'}}}
+ // 6: the steps on the way
+ if(sc.id=='s6'&&t>=90.2){phone=true;const S=['4 + 3','20 + 6','45 + 36','86 − 51','72 − 38','708 − 419'],W=['#2fae63','#2fae63','#58b947','#f0a92c','#f58545','#e0457a'];over=`<div class="card"><div style="font-size:46px;font-weight:800;margin:14px 6px;text-align:center">Small steps</div>`+S.map((s,k)=>{const q=pop((t-90.3-k*.17)/.3);return`<div style="position:absolute;left:${26+k*50}px;bottom:${110+k*150}px;width:290px;height:112px;border-radius:28px;background:${W[k]};color:#fff;font-size:${k==5?52:56}px;font-weight:800;display:grid;place-items:center;padding-top:10px;box-shadow:0 8px 0 rgba(46,26,71,.2);transform:scale(${Math.max(0,q)})">${s}</div>`}).join('');const e=cl((t-91.0)/1.5,0,.9999)*5,k=Math.floor(e),z=e-k;over+=`<div style="position:absolute;left:${26+140+(k+ss(0,1,z))*50-(k+z>4.2?0:0)}px;bottom:${196+(k+ss(0,1,z))*150+50*Math.sin(Math.PI*z)}px;font-size:84px;line-height:1;opacity:${ss(90.8,91,t)}">🦊</div></div>`}
+ // 7: each app learns from the one before
+ if(sc.id=='s7'){phone=false;const A=['aleph','one','einsof','heshbon','secret-word','katantanim'],P=[[270,590],[810,720],[270,900],[810,1060],[270,1240],[810,1400]];
+  let svg='',n=ss(97.3,99.9,t)*5;for(let k=0;k<5;k++){const z=cl(n-k),[x,y]=P[k],[X,Y]=P[k+1];const d=`M${x} ${y}C${540} ${y},${540} ${Y},${X} ${Y}`;svg+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-z}"/>`+(z>0?`<path d="${d}" fill="none" stroke="#2e1a47" stroke-width="5" stroke-dasharray="2 20" stroke-dashoffset="${-t*40}" stroke-linecap="round" opacity="${z>=1?.55:0}"/>`:'')}
+  layer+=`<svg width="1080" height="1920" style="position:absolute;left:0;top:0">${svg}</svg>`;
+  A.forEach((a,k)=>{const q=pop((t-(k?97.3+k*.5:93.9))/.35);if(q>0){const[x,y]=P[k];layer+=ic(a,x,y,210,q,Math.sin(t*1.3+k)*2)+`<div style="position:absolute;left:${x-200}px;width:400px;top:${y+112}px;text-align:center;font-size:42px;font-weight:800;opacity:${cl(q)}">${NAME[a]}</div>`}})}
+ // ten icons
+ if(sc.id=='open'&&t>=8.75){ICONS.forEach((n,k)=>{const q=pop((t-8.8-k*.085)/.35);const x=[230,540,850][k%3]+(k==9?310:0),y=560+Math.floor(k/3)*310;if(q>0)layer+=ic(n,x,y,236,q*(1+.03*Math.sin(t*4+k)),Math.sin(t*2+k)*2)})}
+ if(sc.id=='end'){const o=1-ss(108.7,109.2,t);if(o>0){ICONS.forEach((n,k)=>{const q=pop((u-.05-k*.05)/.35),an=k/10*6.283+t*.16;if(q>0)layer+=ic(n,540+385*Math.cos(an),900+Math.sin(an)*560,186,q,0,o)});
+   const ph=[['One child.',102.45],['A good time.',103.75],['A little better,',105.1],['every time you play.',106.1]];layer+=`<div class="big" style="top:${690}px;opacity:${o}">`+ph.map(([s,at],k)=>{const q=pop((t-at)/.35);return`<div style="font-size:${k<2?84:58}px;margin-bottom:${k==1?36:0}px;opacity:${cl((t-at)/.1)};transform:scale(${.7+.3*q})">${s}</div>`}).join('')+'</div>'}
+  const k=pop((t-109.3)/.5);if(t>109.3)layer+=`<div style="position:absolute;left:380px;top:560px;width:320px;height:320px;transform:scale(${k})"><img src="icons/sugi-productions.svg" style="width:100%"></div><div class="big" style="top:940px;color:#fff1d8;font-size:104px;opacity:${ss(109.6,110,t)}">Sugi Productions</div><div class="big" style="top:1080px;color:#d98a4e;font-size:50px;font-weight:700;opacity:${ss(110,110.5,t)}">Made with Claude</div>`}
+ $('layer').innerHTML=layer;$('over').innerHTML=over;$('phone').style.display=phone?'':'none';if(!cut&&phone){const q=sc.id=='s5'?1:pop((t-90.2)/.3);ps=.97+.03*q}$('phone').style.transform=`rotate(${pr}deg) scale(${ps})`;
+ // captions
+ const ln=sc.lines.findLast(l=>t>=l.t-.05),sp=$('cap').firstChild,nx=sc.lines[sc.lines.indexOf(ln)+1];const show=ln&&t<(nx?nx.t-.05:ln.t+ln.d+.4)&&!(sc.id=='end'&&ln!==sc.lines[3]);$('cap').style.display=show?'':'none';
+ if(show){sp.style.width='';sp.style.transform='';sp.textContent=ln.text.replace(/'/g,'’');{const g=document.createRange();g.selectNodeContents(sp);sp.style.width=Math.ceil(g.getBoundingClientRect().width)+84+'px'}const k=pop((t-ln.t+.05)/.25);sp.style.transform=`scale(${.9+.1*k})`}
+ const o=ss(112.9,113.5,t);document.body.style.filter=o?`brightness(${1-o})`:'';
+ await Promise.all([...document.images].filter(i=>i.src&&!i.complete).map(i=>i.decode().catch(()=>{})));
+}
+load();
+</script>

@@ -1,0 +1,18 @@
+[
+{"clip":"paint","at":0.0,"end":3.2,"from":1.0,"speed":1.5},
+{"clip":"tune","at":3.2,"end":4.55,"from":0.3},
+{"clip":"little","at":4.55,"end":6.45,"from":1.6},
+{"clip":"chess","at":6.45,"end":8.75,"from":0.3,"speed":1.15},
+{"clip":"little","at":12.2,"end":19.2,"from":0.0},
+{"clip":"parity","at":19.2,"end":22.9,"from":0.2},
+{"clip":"colors","at":22.9,"end":27.02,"from":0.2},
+{"clip":"hint","at":27.02,"end":38.4,"from":0.0},
+{"clip":"tune","at":38.4,"end":42.17,"from":0.0},
+{"clip":"chest","at":42.17,"end":49.5,"from":0.0},
+{"clip":"little","at":49.5,"end":53.9,"from":4.7},
+{"clip":"before","at":53.9,"end":58.2,"from":0.0,"tag":"Before"},
+{"clip":"after","at":58.2,"end":63.2,"from":0.0,"speed":0.88,"tag":"After"},
+{"clip":"owl","at":63.2,"end":68.8,"from":0.0},
+{"clip":"math1","at":81.9,"end":86.95,"from":0.0,"speed":0.45,"hold":1.5,"tag":"Level 1"},
+{"clip":"math3","at":86.95,"end":90.2,"from":0.3,"speed":1.0,"hold":3.5,"tag":"Hardest"}
+]

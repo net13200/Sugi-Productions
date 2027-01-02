@@ -98,6 +98,7 @@ main { max-width: 1180px; margin: 0 auto; padding: clamp(40px, 8vw, 96px) max(20
   transition: opacity 1.6s ease 0.4s;
 }
 #sugigames-trailer { --glow: linear-gradient(100deg, #b65fa6, #ffb183 55%, #e77a6a); }
+#child-friendly-apps { --glow: linear-gradient(160deg, #ffc24d, #ff7fa5 55%, #63d3a0); }
 #dragon-dungeon-process { --glow: linear-gradient(160deg, #5aa7e8, #58b86a 60%, #7a4bd1); }
 /* Sketch first; the colour is painted in from the left when the film comes into view (site.js adds .is-drawn to start with). */
 .is-drawn .colour { clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%); }
