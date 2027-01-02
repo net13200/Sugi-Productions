@@ -71,14 +71,14 @@
     ],
     [
      "A mistake gets a gentle hint.",
-     0.6
+     0.3
     ],
     [
-     "Still hard? Show the answer, and keep going.",
+     "Still hard? Show the answer.",
      0
     ]
    ],
-   "bars": 6
+   "bars": 5
   },
   {
    "id": "s3",
@@ -158,15 +158,11 @@
      0.45
     ],
     [
-     "Anyone can check level one.",
-     0.45
-    ],
-    [
      "Make sure the steps on the way are small.",
      0
     ]
    ],
-   "bars": 5
+   "bars": 4
   },
   {
    "id": "s7",

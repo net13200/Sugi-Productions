@@ -51,7 +51,7 @@ for k in range(10): add(fx,o[4]-.02+k*.085,mar(74+[0,2,4,7,9,12,14,16,19,24][k])
 for s,at in(('s1',2.3),('s1',4.85),('s2',2.0),('s3',1.6),('s4',6.5),('s5',9.2),('s6',.4),('s7',.4)): add(fx,AT[s]+at,popx,.35)
 for k in range(8): add(fx,AT['s5']+5.9+k*.38,popx,.16)
 add(fx,AT['s5']+9.4,mar(66),.12); [add(fx,AT['s5']+10.9+j*.1,bell(m,.5),.09) for j,m in enumerate([81,86])]
-for k in range(6): add(fx,AT['s6']+4.65+k*.17,mar(69+2*k),.13)
+for k in range(6): add(fx,AT['s6']+2.55+k*.17,mar(69+2*k),.13)
 for k in range(1,6): add(fx,AT['s7']+2.08+k*.5,mar([0,74,76,78,81,86][k]),.16)
 add(fx,LN['end'][0]+.1,w,.3); add(fx,LN['end'][1]+.65,w,.2)
 for k in range(10): add(fx,LN['end'][2]+k*.06,popx,.1,-.5+k*.1)
