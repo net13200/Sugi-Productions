@@ -5,24 +5,34 @@
   {
    "id": "open",
    "lead": 0.5,
-   "tail": 0.9,
    "lines": [
-    "A three-year-old can't read your instructions.",
-    "They won't wait.",
-    "And they won't tell you what's wrong.",
-    "So how do you make an app they'll love?",
     [
-     "I've made ten.",
-     0.25
+     "Kids' apps today are filled with ads.",
+     0.35
     ],
-    "Here's how."
-   ]
+    [
+     "And they aren't quite right for your kid.",
+     0.5
+    ],
+    {
+     "text": "So can we make personalized apps for our loved ones?",
+     "bar": 3
+    },
+    {
+     "text": "We can. I've made ten.",
+     "bar": 5
+    },
+    [
+     "Here's how.",
+     0
+    ]
+   ],
+   "bars": 7
   },
   {
    "id": "s1",
    "title": "Focus on one child",
    "lead": 0.45,
-   "tail": 0.7,
    "lines": [
     [
      "Focus on one child.",
@@ -37,13 +47,13 @@
      "and what they already know.",
      1.3
     ]
-   ]
+   ],
+   "bars": 6
   },
   {
    "id": "s2",
    "title": "Learning comes first",
    "lead": 0.45,
-   "tail": 0.7,
    "lines": [
     [
      "Learning comes first.",
@@ -62,13 +72,13 @@
      "If it's still hard, show the answer, and keep going.",
      0.6
     ]
-   ]
+   ],
+   "bars": 8
   },
   {
    "id": "s3",
    "title": "Make it fun",
    "lead": 0.45,
-   "tail": 0.7,
    "lines": [
     [
      "Make it fun.",
@@ -86,13 +96,13 @@
      "Spell the word, and it opens.",
      0.9
     ]
-   ]
+   ],
+   "bars": 6
   },
   {
    "id": "s4",
    "title": "Play it together",
    "lead": 0.45,
-   "tail": 0.7,
    "lines": [
     [
      "Play it together.",
@@ -114,13 +124,13 @@
      "Now you can count in any order.",
      1.0
     ]
-   ]
+   ],
+   "bars": 7
   },
   {
    "id": "s5",
    "title": "Give it a natural voice",
    "lead": 0.45,
-   "tail": 0.7,
    "lines": [
     [
      "Give it a natural voice.",
@@ -142,13 +152,13 @@
      "Then we listened, and fixed the words that sounded off.",
      0.9
     ]
-   ]
+   ],
+   "bars": 10
   },
   {
    "id": "s6",
    "title": "Ask to see the hardest part",
    "lead": 0.45,
-   "tail": 0.8,
    "lines": [
     [
      "Ask to see the hardest part.",
@@ -166,13 +176,13 @@
      "and make sure the steps on the way are small.",
      1.2
     ]
-   ]
+   ],
+   "bars": 6
   },
   {
    "id": "s7",
    "title": "Reuse what worked",
    "lead": 0.45,
-   "tail": 0.8,
    "lines": [
     [
      "Reuse what worked.",
@@ -186,30 +196,32 @@
      "Every new app learns from the one before it.",
      1.6
     ]
-   ]
+   ],
+   "bars": 5
   },
   {
    "id": "end",
    "lead": 0.4,
-   "tail": 3.6,
    "lines": [
     [
-     "One child.",
-     0.35
+     "No ads.",
+     0.45
     ],
     [
-     "A good time.",
-     0.35
+     "No one-size-fits-all.",
+     0.55
     ],
     [
-     "And a little better, every time you play.",
-     0.6
+     "Just an app you made, for someone you love.",
+     0.75
     ],
     [
-     "That's the whole process.",
-     0.5
+     "So, who will you make one for?",
+     0
     ]
-   ]
+   ],
+   "bars": 8
   }
- ]
+ ],
+ "bar": 1.875
 }

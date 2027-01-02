@@ -28,9 +28,9 @@ Every video has a different narrator. Pick one that is not in this list yet.
 ## How to make child-friendly apps
 `videos/child-friendly-apps.mp4` (1080x1920) is generated from code in `films/child-apps/`; `build.sh` makes all of it.
 
-- `script.json`: the words, the pauses and the voice. `voice.py` speaks it and writes the timeline.
+- `script.json`: the words, the pauses, the voice, and how many bars of music each scene lasts (1.875 s a bar), so that scenes change on the beat. `voice.py` speaks it and writes the timeline.
 - `prep.py` makes copies of the apps with English on the screen, and `rec.cjs` films them frame by frame, playing the steps in `clips.cjs`. It reports any Hebrew it sees.
-- `cuts.json`: which clip plays when. `film.html` draws the film at any moment (the prompts are in `PILLS`), `render.cjs` turns it into video (`node render.cjs still 12.5` for one picture), `music.py` makes the music, the sounds and the mix. Times in these three are in seconds of the film, so check them after changing the script.
+- `cuts.json`: which clip plays when. `film.html` draws the film at any moment (the prompts are in `PILLS`), `render.cjs` turns it into video (`node render.cjs still 12.5` for one picture), `score.py` is the music, one theme that changes with every step (FluidR3 GM samples, MIT licence, played by FluidSynth), and `music.py` adds the sounds and mixes. Times in `cuts.json`, `PILLS` and the sounds are in seconds of their scene, so check a scene after changing its words.
 
 ## The logo film
 `videos/logo-landscape.mp4` (1920x1080) and `videos/logo-portrait.mp4` (1080x1920), 15 seconds with sound, each with a `-poster.jpg` of its last frame and a lighter `-web.mp4` (two thirds of the size) that the portal plays.
