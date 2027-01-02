@@ -101,7 +101,7 @@ const home=(name,cur)=>`<img src="clips/little/0000.jpg"><div style="position:ab
    else{over=home('Mia');hearts(t-c);ps=.9+.1*pop((t-c)/.5)}}
   else ICONS.forEach((n,k)=>{const q=pop((t-d-k*.085)/.35);const x=[230,540,850][k%3]+(k==9?310:0),y=560+Math.floor(k/3)*310;if(q>0)layer+=ic(n,x,y,236,q*(1+.03*Math.sin(t*4+k)),Math.sin(t*2+k)*2)})}
  if(sc.id=='end'){const l=sc.lines.map(x=>x.t-sc.start),o=1-ss(LG-.35,LG,u);
-  if(o>0){phone=true;const N=['Mia','Leo','Grandma','Dad',''];
+  if(o>0){phone=true;const N=['Mia','Leo','Emma','Noah',''];
    if(u<l[2]-.1){over=game('1 + 1 = ?',[1,2,3]);if(u>l[1]-.1)over+=`<div style="position:absolute;inset:0;background:#fdf6e6;clip-path:circle(${ss(l[1]+.7,l[1]+1.45,u)*1300}px at 300px 600px)">${home('Mia')}</div>`;ads(u+2.2,2.2+l[0]+.15)}
    else{const w=u-l[3]+.6,k=w<0?0:Math.min(4,1+Math.floor(w/.52));const f=w-(k-1)*.52,nm=k?N[k].slice(0,Math.floor(f/.045)):'Mia';over=home(nm,k&&(k==4||nm.length<N[k].length)?1+(Math.floor(u*3)%2||k<4):0);hearts(u-l[2])}
    ICONS.forEach((n,k)=>{const q=pop((u-l[2]-k*.06)/.35);if(q>0)layer+=ic(n,160+(k%5)*190,130+Math.floor(k/5)*170,142,q,Math.sin(t*2+k)*2,o)});
