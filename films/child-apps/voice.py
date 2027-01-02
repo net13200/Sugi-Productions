@@ -8,7 +8,7 @@ k=Kokoro('model.onnx','voices.npz'); SR=24000; t=0; parts=[]; out=[]
 for s in S['scenes']:
     sc={'id':s['id'],'title':s.get('title'),'start':round(t,3),'lines':[]}; t+=s['lead']
     for l in s['lines']:
-        if isinstance(l,dict): text,gap=l['text'],.3; t=sc['start']+l['bar']*S['bar']+.06   # starts on that bar of the scene
+        if isinstance(l,dict): text,gap=l['text'],l.get('gap',.3); t=sc['start']+l['bar']*S['bar']+.06   # starts on that bar of the scene
         else: text,gap=(l if isinstance(l,list) else (l,0.3))
         a,_=k.create(text,voice=v,speed=S['speed'],lang='en-us')
         i=np.where(np.abs(a)>0.008)[0]; a=a[max(0,i[0]-400):i[-1]+1800].copy(); a[-900:]*=np.linspace(1,0,900)

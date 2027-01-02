@@ -47,7 +47,7 @@ for c in CUTS:
 for s in TL['scenes'][1:]: add(fx,s['start']-.12,w,.10); add(fx,s['start']+.1,popx,.3)
 for k in range(5): add(fx,.18+k*.34,popx,.45,-.3+k*.15); add(fx,.2+k*.34,buzz([392,330,440,294,494][k]),.09,-.3+k*.15); add(fx,.27+k*.34,buzz([494,415,554,370,622][k]),.07,-.3+k*.15)   # the ads
 o=LN['open']; e=AT['end']; add(fx,o[1]-.3,w,.22); add(fx,o[1]+.1,mar(62),.2); add(fx,o[1]+1.0,mar(61),.2); add(fx,o[2]-.2,w,.2)
-for k in range(10): add(fx,o[3]-.02+k*.085,mar(74+[0,2,4,7,9,12,14,16,19,24][k]),.10,-.4+k*.09)
+for k in range(10): add(fx,o[4]-.02+k*.085,mar(74+[0,2,4,7,9,12,14,16,19,24][k]),.10,-.4+k*.09)
 for s,at in(('s1',2.3),('s1',4.85),('s2',2.0),('s3',1.6),('s4',6.5),('s5',9.2),('s6',.4),('s7',.4)): add(fx,AT[s]+at,popx,.35)
 for k in range(8): add(fx,AT['s5']+5.9+k*.38,popx,.16)
 add(fx,AT['s5']+9.4,mar(66),.12); [add(fx,AT['s5']+10.9+j*.1,bell(m,.5),.09) for j,m in enumerate([81,86])]

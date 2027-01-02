@@ -21,9 +21,14 @@
      "bar": 3
     },
     {
-     "text": "We can. I've made ten.",
-     "bar": 5
+     "text": "We can!",
+     "bar": 5,
+     "gap": 0.32
     },
+    [
+     "I've made ten!",
+     0.28
+    ],
     [
      "Here's how.",
      0
@@ -200,7 +205,7 @@
      0
     ],
     {
-     "text": "Follow for more ways to make Claude part of your day.",
+     "text": "Follow for more tips on using Claude better, for the things you do every day.",
      "bar": 5.6
     }
    ],
