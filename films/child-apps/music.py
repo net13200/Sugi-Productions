@@ -1,10 +1,10 @@
 # Mixes the score (score.py), the app sounds and the voice.  python music.py -> mix.wav
 import json,os,numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt,fftconvolve,resample_poly
-SR=48000; TL=json.load(open('timeline.json')); CUTS=json.load(open('cuts.json')); D=TL['dur']; N=int(D*SR); rng=np.random.default_rng(4); AT={s['id']:s['start'] for s in TL['scenes']}; LN={s['id']:[l['t'] for l in s['lines']] for s in TL['scenes']}
+SR=48000; TL=json.load(open('timeline.json')); CUTS=json.load(open('cuts.json')); PACE=TL.get('pace',1); D=TL['dur']/PACE; N=int(D*SR); rng=np.random.default_rng(4); AT={s['id']:s['start'] for s in TL['scenes']}; LN={s['id']:[l['t'] for l in s['lines']] for s in TL['scenes']}
 hz=lambda m:440*2**((m-69)/12); F=lambda k,f,x:sosfilt(butter(2,f,k,fs=SR,output='sos'),x,axis=0); rms=lambda x:np.sqrt((x**2).mean()); db=lambda x:10**(x/20)
 def add(b,t,x,g=1,p=0):
-    i=int(t*SR)
+    i=int(t/PACE*SR)
     if i>=N or i<0: return
     x=x[:N-i]; b[i:i+len(x),0]+=x*g*np.cos((p+1)*np.pi/4)*1.2; b[i:i+len(x),1]+=x*g*np.sin((p+1)*np.pi/4)*1.2
 # --- the orchestra: (level in dB, place from left to right, how much hall, how far it steps back for the voice)
@@ -12,8 +12,8 @@ MIX=dict(guitar=(-5,-.35,.15,3),steel=(-8,.4,.15,3),pizz=(-6,-.2,.3,3),spic=(-9,
 v,_=sf.read('voice.wav'); v=resample_poly(v,2,1)[:N]; v=np.pad(v,(0,N-len(v))); v=F('hp',75,v); v=v+.18*F('hp',3000,v); vr=rms(v[np.abs(v)>.01])
 L=np.zeros(N)
 for s in TL['scenes']:
-    for l in s['lines']: L[int((l['t']-.15)*SR):int((l['t']+l['d']+.2)*SR)]=1
-k=np.hanning(int(.6*SR)); L=np.clip(fftconvolve(L,k/k.sum(),'same'),0,1)
+    for l in s['lines']: L[int((l['t']/PACE-.12)*SR):int(((l['t']+l['d'])/PACE+.15)*SR)]=1
+k=np.hanning(int(.45*SR)); L=np.clip(fftconvolve(L,k/k.sum(),'same'),0,1)
 ir=rng.normal(size=(int(2.0*SR),2))*np.exp(-np.arange(int(2.0*SR))/SR*3.6)[:,None]; ir=F('lp',5200,F('hp',220,ir)); ir=np.vstack([np.zeros((int(.022*SR),2)),ir]); ir/=np.sqrt((ir**2).sum(0))
 hall=lambda x:np.stack([fftconvolve(x[:,c],ir[:,c])[:N] for c in(0,1)],1)
 mus=np.zeros((N,2)); send=np.zeros((N,2))
@@ -24,7 +24,7 @@ for name,(lv,pan,wet,duck) in MIX.items():
     if name not in('bass','timp','taiko','drums'): x=F('hp',110,x)
     x=x*np.array([np.cos((pan+1)*np.pi/4),np.sin((pan+1)*np.pi/4)])*1.414*db(-duck*L)[:,None]; mus+=x; send+=x*wet
 mus+=.9*hall(send); mus=mus-.28*F('bp',[1400,3800],mus)*L[:,None]      # a little room for the words
-mus*=db(-3.5*L)[:,None]; mus*=vr*.50/rms(mus); pk=vr*2.6; mus=pk*np.tanh(mus/pk)
+mus*=db(-5.5*L)[:,None]; mus*=vr*.50/rms(mus); pk=vr*2.6; mus=pk*np.tanh(mus/pk)
 # --- app sounds, in the key of the music (D)
 fx=np.zeros((N,2)); env=lambda n,a,d:np.minimum(1,np.arange(n)/SR/a)*np.exp(-np.arange(n)/SR/d)
 def bell(m,d=.9): n=int(d*2.5*SR); t=np.arange(n)/SR; f=hz(m); return env(n,.002,d*.45)*(np.sin(2*np.pi*f*t)+.35*np.sin(2*np.pi*3.93*f*t)*np.exp(-t*9)+.12*np.sin(4*np.pi*f*t))
@@ -55,8 +55,9 @@ for k in range(6): add(fx,AT['s6']+8.45+k*.17,mar(69+2*k),.13)
 for k in range(1,6): add(fx,AT['s7']+3.95+k*.5,mar([0,74,76,78,81,86][k]),.16)
 add(fx,LN['end'][0]+.1,w,.3); add(fx,LN['end'][1]+.65,w,.2)
 for k in range(10): add(fx,LN['end'][2]+k*.06,popx,.1,-.5+k*.1)
+add(fx,LN['end'][4]-.1,popx,.4)
 for k in range(14): add(fx,LN['end'][3]-.55+k*.11,tapx,.14)
 fx=fx+.18*hall(fx)
 mix=v[:,None]+mus+fx*vr*3.0*(1-.35*L)[:,None]; q=int(1.2*SR); mix[-q:]*=np.linspace(1,0,q)[:,None]**1.5
-m2=mus; print('voice over music, dB:',round(20*np.log10(vr/rms(m2[L>.9])),1),'| per scene between words:',{s['id']:round(20*np.log10(rms(m2[int(s['start']*SR):int(s['end']*SR)])/vr),1) for s in TL['scenes']})
+m2=mus; print('voice over music, dB:',round(20*np.log10(vr/rms(m2[L>.9])),1),'| per scene between words:',{s['id']:round(20*np.log10(rms(m2[int(s['start']/PACE*SR):int(s['end']/PACE*SR)])/vr),1) for s in TL['scenes']})
 sf.write('mus.wav',mus/np.abs(mus).max()*.8,SR); sf.write('mix0.wav',mix/np.abs(mix).max()*.9,SR)

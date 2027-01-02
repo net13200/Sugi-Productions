@@ -1,6 +1,8 @@
 {
  "voice": "am_michael",
  "speed": 0.98,
+ "pace": 1.5,
+ "bar": 1.875,
  "scenes": [
   {
    "id": "open",
@@ -218,10 +220,13 @@
     [
      "So, who will you make one for?",
      0
-    ]
+    ],
+    {
+     "text": "Follow for more ways to make Claude part of your day.",
+     "bar": 5.6
+    }
    ],
-   "bars": 8
+   "bars": 9
   }
- ],
- "bar": 1.875
+ ]
 }

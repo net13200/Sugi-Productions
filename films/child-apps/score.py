@@ -86,16 +86,19 @@ if __name__=='__main__':
     t=AT['end']; each('end','G D Em C A',many(hold('slow',46,(1,2,3)),pick(54,(0,1,2,3,4,3,2,3),'harp')))
     line('piano','B4 1.5 D5 .5 G5 2 F#5 2 D5 2 G4 1 B4 1 E5 1.5 F#5 .5 G5 1.5 E5 .5 C5 1 E5 1 C#5 1 E5 1 A5 2',t,80); line('flute','- 12 G5 1.5 E5 .5 C5 1 E5 1 C#5 1 E5 1 A5 2',t,56); swell(t+4*BAR,1,76); each('end','A',gallop(66),4)
     t5=t+5*BAR; boom(t5,112); 
-    for k,ps,v,d in (('strings','D3 A3 D4 F#4 A4 D5',84,4.6),('brass','D3 A3 D4 F#4',66,4.2),('bass','D2',90,4),('choir','D4 F#4 A4 D5',54,4.6),('steel','D3 A3 D4 F#4 A4',66,4)):
+    for k,ps,v,d in (('strings','D3 A3 D4 F#4 A4 D5',84,1.95),('brass','D3 A3 D4 F#4',66,1.9),('bass','D2',90,1.8),('choir','D4 F#4 A4 D5',54,1.95),('steel','D3 A3 D4 F#4 A4',66,4)):
         for j,p in enumerate(ps.split()): note(k,p,t5+j*.012,d,v)
-    line('horn','D4 1.5 E4 .5 F#4 1 A4 1 D5 5',t5,106); up('harp','D4 F#4 A4 D5 F#5 A5 D6 F#6',t5+.1,58); line('glock','- 4 A5 .5 D6 .5 F#6 .5 A6 2',t5,48); note('timp','D2',t5+BAR,1.5,84)
+    line('horn','D4 1.5 E4 .5 F#4 1 A4 1 D5 5',t5,106); up('harp','D4 F#4 A4 D5 F#5 A5 D6 F#6',t5+.1,58); line('glock','- 4 A5 .5 D6 .5 F#6 .5 A6 2',t5,48)
+    a=t5+BAR; hold('slow',54)('G',a,0); hold('slow',58)('D',a+BAR,0); note('bass','G1',a,1.8,70); pick(56,(0,1,2,3,4,3,2,3),'harp')('G',a,0)      # under "follow"
+    for j,p in enumerate('D2 D3 A3 D4 F#4 A4 D5 F#5'.split()): note('harp',p,a+BAR+j*.07,4,58); note('slow',p,a+BAR,3.4,46) if 0<j<7 else None
+    line('glock','F#5 .5 A5 .5 D6 2',a+BAR+.6,42); note('timp','D2',a+BAR,2,60)
     os.makedirs('stems',exist_ok=True)
     def render(k):
         if not ev[k]: return
         mid=mido.MidiFile(ticks_per_beat=960); tr=mido.MidiTrack(); mid.tracks.append(tr); ch=9 if k=='drums' else 0; tr.append(mido.MetaMessage('set_tempo',tempo=500000))
         if ch==0: tr.append(mido.Message('program_change',program=GM[k],channel=0))
         now=0
-        for t,on,p,v in sorted(ev[k]): x=int(t*1920); tr.append(mido.Message('note_on' if on else 'note_off',note=p,velocity=v,channel=ch,time=max(0,x-now))); now=max(now,x)
+        for t,on,p,v in sorted(ev[k]): x=int(t/TL.get('pace',1)*1920); tr.append(mido.Message('note_on' if on else 'note_off',note=p,velocity=v,channel=ch,time=max(0,x-now))); now=max(now,x)
         mid.save(f'stems/{k}.mid'); subprocess.run(['fluidsynth','-niq','-R','0','-C','0','-g','.5','-r','48000','-F',f'stems/{k}.wav',SF,f'stems/{k}.mid'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     with ThreadPoolExecutor(4) as ex: list(ex.map(render,ev))
     print('stems',sum(bool(x) for x in ev.values()),'notes',sum(len(x) for x in ev.values())//2)

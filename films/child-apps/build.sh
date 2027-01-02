@@ -16,7 +16,7 @@ for r in one three-years-old math-kids math-kids2 spelling-bee sugipaint music-d
 mkdir apps/one-before; git -C "$repos/one" archive 35407ed | tar x -C apps/one-before   # while it still had the little numbers
 python3 prep.py; node rec.cjs
 $py voice.py; $py score.py; $py music.py; ./master.sh
-n=$(python3 -c "import json;print(int(json.load(open('timeline.json'))['dur']*30))"); q=$((n/4+1)); rm -f out/part-*
+n=$(python3 -c "import json;t=json.load(open('timeline.json'));print(round(t['dur']/t['pace']*30))"); q=$((n/4+1)); rm -f out/part-*
 for i in 0 1 2 3; do e=$(((i+1)*q)); node render.cjs $((i*q)) $((e>n?n:e)) & done; wait
 printf "file '%s'\n" out/part-*.mp4 > list.txt
 ffmpeg -v error -y -f concat -safe 0 -i list.txt -i mix.wav -c:v libx264 -crf 23 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart -shortest "$here/../../videos/child-friendly-apps.mp4"

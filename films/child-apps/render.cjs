@@ -6,5 +6,5 @@ const srv=http.createServer((q,r)=>fs.readFile('.'+q.url.split('?')[0],(e,d)=>{r
 await p.goto(`http://localhost:${srv.address().port}/film.html`);await p.waitForFunction(()=>window.ready);const a=process.argv.slice(2);
 if(a[0]=='still'){for(const t of a.slice(1)){await p.evaluate(t=>draw(t),+t);await p.screenshot({path:`out/s_${(+t).toFixed(2).padStart(6,'0')}.jpg`,type:'jpeg',quality:85})}}
 else{const f=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-c:v','libx264','-preset','veryfast','-crf','12','-pix_fmt','yuv420p','-threads','1',`out/part-${a[0].padStart(5,'0')}.mp4`]);
-for(let n=+a[0];n<+a[1];n++){await p.evaluate(t=>draw(t),n/30);const s=await p.screenshot({type:'jpeg',quality:95});if(!f.stdin.write(s))await new Promise(r=>f.stdin.once('drain',r))}f.stdin.end();await new Promise(r=>f.on('close',r));console.log('done',a[0])}
+for(let n=+a[0];n<+a[1];n++){await p.evaluate(t=>draw(t*(TL.pace||1)),n/30);const s=await p.screenshot({type:'jpeg',quality:95});if(!f.stdin.write(s))await new Promise(r=>f.stdin.once('drain',r))}f.stdin.end();await new Promise(r=>f.on('close',r));console.log('done',a[0])}
 await b.close();srv.close()})();
